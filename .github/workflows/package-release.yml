@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 ###############################################################################
 
@@ -13,7 +13,7 @@ on:
         required: true
         type: string
       selector:
-        description: "libbitcoin-system release tag whose signed selector is packaged (default latest)."
+        description: "libgroestlcoin-system release tag whose signed selector is packaged (default latest)."
         required: false
         type: string
 
@@ -43,7 +43,7 @@ jobs:
       - name: Checkout packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
 
       - name: Download release binaries
         shell: bash
@@ -51,15 +51,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PGP_PUBLIC_KEY: ${{ vars.PGP_PUBLIC_KEY }}
           SELECTOR: ${{ github.event.inputs.selector }}
-          SYSTEM: ${{ github.repository_owner }}/libbitcoin-system
+          SYSTEM: ${{ github.repository_owner }}/libgroestlcoin-system
         run: |
-          FETCH="libbitcoin-server/.github/packaging/fetch.sh"
+          FETCH="libgroestlcoin-server/.github/packaging/fetch.sh"
           bash "${FETCH}" "${{ github.event.inputs.tag }}" binaries \
-            bs-linux-x64 bs-linux-x64-avx2-shani \
-            bs-linux-arm64 bs-linux-arm64-sha2 \
-            bs-windows-x64.exe bs-windows-x64-avx2-shani.exe \
-            bs-windows-arm64.exe bs-windows-arm64-sha2.exe \
-            bs-macos-arm64-sha3 bs-macos-x64-avx2
+            gs-linux-x64 gs-linux-x64-avx2-shani \
+            gs-linux-arm64 gs-linux-arm64-sha2 \
+            gs-windows-x64.exe gs-windows-x64-avx2-shani.exe \
+            gs-windows-arm64.exe gs-windows-arm64-sha2.exe \
+            gs-macos-arm64-sha3 gs-macos-x64-avx2
 
           if [ -z "${SELECTOR}" ]; then
             SELECTOR=$(gh release view --repo "${SYSTEM}" --json tagName --jq .tagName)
@@ -89,16 +89,16 @@ jobs:
         include:
           - architecture: "amd64"
             selector: "selector-linux-x64"
-            baseline: "bs-linux-x64"
+            baseline: "gs-linux-x64"
             baseline_requires: ""
-            optimized: "bs-linux-x64-avx2-shani"
+            optimized: "gs-linux-x64-avx2-shani"
             optimized_requires: "avx2 shani"
 
           - architecture: "arm64"
             selector: "selector-linux-arm64"
-            baseline: "bs-linux-arm64"
+            baseline: "gs-linux-arm64"
             baseline_requires: ""
-            optimized: "bs-linux-arm64-sha2"
+            optimized: "gs-linux-arm64-sha2"
             optimized_requires: "sha2"
 
     env:
@@ -108,7 +108,7 @@ jobs:
       - name: Checkout packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
 
       - name: Retrieve release binaries
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -119,24 +119,24 @@ jobs:
       - name: Assemble package
         shell: bash
         run: |
-          PACKAGING="libbitcoin-server/.github/packaging/debian"
-          LIBRARY="package/usr/lib/libbitcoin-server"
+          PACKAGING="libgroestlcoin-server/packaging/debian"
+          LIBRARY="package/usr/lib/libgroestlcoin-server"
           mkdir -p package/DEBIAN "${LIBRARY}" packages
 
           install -m 0755 "binaries/${{ matrix.selector }}" "${LIBRARY}/selector"
           install -m 0755 "binaries/${{ matrix.baseline }}" "${LIBRARY}/${{ matrix.baseline }}"
           install -m 0755 "binaries/${{ matrix.optimized }}" "${LIBRARY}/${{ matrix.optimized }}"
 
-          # The service runs /usr/bin/bs, so it survives variant changes.
-          SYSTEMD="libbitcoin-server/.github/packaging/systemd"
-          install -D -m 0644 "${SYSTEMD}/bs.cfg" package/etc/libbitcoin-server/bs.cfg
-          install -D -m 0644 "${SYSTEMD}/libbitcoin-server.service" \
-            package/usr/lib/systemd/system/libbitcoin-server.service
-          install -D -m 0644 "${SYSTEMD}/libbitcoin-server.sysusers" \
-            package/usr/lib/sysusers.d/libbitcoin-server.conf
-          install -D -m 0644 "${SYSTEMD}/libbitcoin-server.tmpfiles" \
-            package/usr/lib/tmpfiles.d/libbitcoin-server.conf
-          echo /etc/libbitcoin-server/bs.cfg > package/DEBIAN/conffiles
+          # The service runs /usr/bin/gs, so it survives variant changes.
+          SYSTEMD="libgroestlcoin-server/packaging/systemd"
+          install -D -m 0644 "${SYSTEMD}/gs.cfg" package/etc/libgroestlcoin-server/gs.cfg
+          install -D -m 0644 "${SYSTEMD}/libgroestlcoin-server.service" \
+            package/usr/lib/systemd/system/libgroestlcoin-server.service
+          install -D -m 0644 "${SYSTEMD}/libgroestlcoin-server.sysusers" \
+            package/usr/lib/sysusers.d/libgroestlcoin-server.conf
+          install -D -m 0644 "${SYSTEMD}/libgroestlcoin-server.tmpfiles" \
+            package/usr/lib/tmpfiles.d/libgroestlcoin-server.conf
+          echo /etc/libgroestlcoin-server/gs.cfg > package/DEBIAN/conffiles
 
           sed -e "s|@VERSION@|${VERSION}|" \
               -e "s|@ARCHITECTURE@|${{ matrix.architecture }}|" \
@@ -154,8 +154,8 @@ jobs:
           chmod 0755 package/DEBIAN/postinst
 
           dpkg-deb --root-owner-group --build package \
-            "packages/libbitcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
-          dpkg-deb --info "packages/libbitcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
+            "packages/libgroestlcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
+          dpkg-deb --info "packages/libgroestlcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
 
       - name: Upload package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -171,11 +171,11 @@ jobs:
           IMAGE="image/${{ matrix.architecture }}"
           mkdir -p "${IMAGE}"
 
-          # Each variant is installed as bs in its own directory, so that its
-          # process is named bs (as seen by ps, pgrep, pidof and killall).
+          # Each variant is installed as gs in its own directory, so that its
+          # process is named gs (as seen by ps, pgrep, pidof and killall).
           install -m 0755 "binaries/${{ matrix.selector }}" "${IMAGE}/selector"
-          install -D -m 0755 "binaries/${{ matrix.optimized }}" "${IMAGE}/${{ matrix.optimized }}/bs"
-          install -D -m 0755 "binaries/${{ matrix.baseline }}" "${IMAGE}/${{ matrix.baseline }}/bs"
+          install -D -m 0755 "binaries/${{ matrix.optimized }}" "${IMAGE}/${{ matrix.optimized }}/gs"
+          install -D -m 0755 "binaries/${{ matrix.baseline }}" "${IMAGE}/${{ matrix.baseline }}/gs"
 
           printf '%s %s\n%s %s\n' \
             "${{ matrix.optimized }}" "${{ matrix.optimized_requires }}" \
@@ -208,14 +208,14 @@ jobs:
       - name: Checkout packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
 
       - name: Retrieve image binaries
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: image-*
           merge-multiple: true
-          path: libbitcoin-server/.github/packaging/docker
+          path: libgroestlcoin-server/.github/packaging/docker
 
       - name: Prepare buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -231,10 +231,10 @@ jobs:
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: libbitcoin-server/.github/packaging/docker
+          context: libgroestlcoin-server/.github/packaging/docker
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/libbitcoin-server:${{ env.VERSION }}
+          tags: ghcr.io/${{ github.repository_owner }}/libgroestlcoin-server:${{ env.VERSION }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
   manifests:
@@ -244,13 +244,13 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
       RELEASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag }}
-      IMAGE: ghcr.io/${{ github.repository_owner }}/libbitcoin-server:${{ needs.version.outputs.version }}@${{ needs.docker.outputs.digest }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/libgroestlcoin-server:${{ needs.version.outputs.version }}@${{ needs.docker.outputs.digest }}
 
     steps:
       - name: Checkout packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
 
       - name: Retrieve release binaries
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -264,10 +264,10 @@ jobs:
           mkdir -p manifests
           sed -e "s|@VERSION@|${VERSION}|" \
               -e "s|@RELEASE_URL@|${RELEASE_URL}|" \
-              -e "s|@SHA256_ARM64@|$(sha256sum binaries/bs-macos-arm64-sha3 | cut -d' ' -f1)|" \
-              -e "s|@SHA256_X64@|$(sha256sum binaries/bs-macos-x64-avx2 | cut -d' ' -f1)|" \
-              libbitcoin-server/.github/packaging/homebrew/libbitcoin-server.rb.in \
-              > manifests/libbitcoin-server.rb
+              -e "s|@SHA256_ARM64@|$(sha256sum binaries/gs-macos-arm64-sha3 | cut -d' ' -f1)|" \
+              -e "s|@SHA256_X64@|$(sha256sum binaries/gs-macos-x64-avx2 | cut -d' ' -f1)|" \
+              libgroestlcoin-server/.github/packaging/homebrew/libgroestlcoin-server.rb.in \
+              > manifests/libgroestlcoin-server.rb
 
       - name: Generate Umbrel app
         shell: bash
@@ -275,7 +275,7 @@ jobs:
           # URL of the getumbrel/umbrel-apps pull request that added the app.
           SUBMISSION: ${{ vars.UMBREL_SUBMISSION }}
         run: |
-          UMBREL="libbitcoin-server/.github/packaging/umbrel/bitcoin-server"
+          UMBREL="libgroestlcoin-server/.github/packaging/umbrel/bitcoin-server"
           APP="umbrel/bitcoin-server"
           mkdir -p "${APP}"
           cp -r "${UMBREL}/data" "${APP}/"
@@ -286,7 +286,7 @@ jobs:
               -e "s|@SUBMISSION@|${SUBMISSION}|" \
               "${UMBREL}/umbrel-app.yml.in" > "${APP}/umbrel-app.yml"
           sed -e "s|@IMAGE@|${IMAGE}|" "${UMBREL}/docker-compose.yml.in" > "${APP}/docker-compose.yml"
-          tar -czf "manifests/libbitcoin-server-${VERSION}-umbrel.tar.gz" -C umbrel bitcoin-server
+          tar -czf "manifests/libgroestlcoin-server-${VERSION}-umbrel.tar.gz" -C umbrel bitcoin-server
 
       - name: Upload manifests
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -313,13 +313,13 @@ jobs:
 
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      IMAGE: ghcr.io/${{ github.repository_owner }}/libbitcoin-server:${{ needs.version.outputs.version }}@${{ needs.docker.outputs.digest }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/libgroestlcoin-server:${{ needs.version.outputs.version }}@${{ needs.docker.outputs.digest }}
 
     steps:
       - name: Checkout packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
 
       - name: Prepare Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -331,7 +331,7 @@ jobs:
 
       - name: Build package
         shell: bash
-        working-directory: libbitcoin-server/.github/packaging/startos
+        working-directory: libgroestlcoin-server/.github/packaging/startos
         env:
           DEV_KEY: ${{ secrets.STARTOS_DEV_KEY }}
         run: |

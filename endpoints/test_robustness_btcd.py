@@ -12,7 +12,7 @@ still answer, the connection was released and no thread is pegged.
 
 Run with:
     pytest test_robustness_btcd.py --btcd-username=u --btcd-password=p
-    pytest test_robustness_btcd.py --bs-pid=$(pgrep -f 'bs.*--config')
+    pytest test_robustness_btcd.py --gs-pid=$(pgrep -f 'gs.*--config')
 """
 
 from __future__ import annotations

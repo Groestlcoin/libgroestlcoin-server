@@ -155,7 +155,7 @@ static network::settings network_settings() NOEXCEPT
     using namespace network::messages::peer;
     network::settings out{ system::chain::selection::none };
     out.network = system::chain::selection::mainnet;
-    out.identifier = 3652501241;
+    out.identifier = 3568615161;
     out.protocol_maximum = level::maximum_protocol;
     out.protocol_minimum = level::minimum_protocol;
     out.enable_address = false;
@@ -171,14 +171,14 @@ static network::settings network_settings() NOEXCEPT
     out.outbound.connect_batch_size = 5;
     out.outbound.host_pool_capacity = 0;
     out.outbound.seeds.clear();
-    out.outbound.seeds.emplace_back("mainnet1.libbitcoin.net", 8333_u16);
-    out.outbound.seeds.emplace_back("mainnet2.libbitcoin.net", 8333_u16);
-    out.outbound.seeds.emplace_back("mainnet3.libbitcoin.net", 8333_u16);
-    out.outbound.seeds.emplace_back("mainnet4.libbitcoin.net", 8333_u16);
+    out.outbound.seeds.emplace_back("dnsseed1.groestlcoin.org", 1331_u16);
+    out.outbound.seeds.emplace_back("dnsseed2.groestlcoin.org", 1331_u16);
+    out.outbound.seeds.emplace_back("dnsseed3.groestlcoin.org", 1331_u16);
+    out.outbound.seeds.emplace_back("dnsseed4.groestlcoin.org", 1331_u16);
 
     out.inbound.connections = 0;
     out.inbound.binds.clear();
-    out.inbound.binds.emplace_back(system::ip::address{}, 8333_u16);
+    out.inbound.binds.emplace_back(system::ip::address{}, 1331_u16);
     return out;
 }
 

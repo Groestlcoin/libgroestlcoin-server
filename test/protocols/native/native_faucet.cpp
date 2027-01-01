@@ -22,17 +22,17 @@
 namespace http = network::http;
 
 // The key of secret one and its witness key hash address (bip173).
-#define FAUCET_KEY "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"
-#define FAUCET_ADDRESS "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
-#define PAYEE_ADDRESS "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+#define FAUCET_KEY "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sX6ptSt"
+#define FAUCET_ADDRESS "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5"
+#define PAYEE_ADDRESS "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR"
 
-#define OTHER_ADDRESS "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"
+#define OTHER_ADDRESS "FWmofMSqcvWapfb5spKSTN8Pzvd9UBdoNw"
 
 static const system::chain::script& faucet_script() NOEXCEPT
 {
     using namespace system;
     static const auto instance = wallet::address{ FAUCET_ADDRESS }
-        .output_script(wallet::ctx::btc::main);
+        .output_script(wallet::ctx::grs::main);
     return instance;
 }
 
@@ -237,7 +237,7 @@ BC_AUTO_TEST_CASE(native__faucet_claim__invalid_address__bad_request)
 
 BC_AUTO_TEST_CASE(native__faucet_claim__other_network_address__bad_request)
 {
-    BC_REQUIRE(post_response("/v1/faucet?format=json", "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx").result() == http::status::bad_request);
+    BC_REQUIRE(post_response("/v1/faucet?format=json", "tgrs1qw508d6qejxtdg4y5r3zarvary0c5xw7kxykep7").result() == http::status::bad_request);
 }
 
 BC_AUTO_TEST_CASE(native__faucet_claim__faucet_address__bad_request)

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Synchronize bs on each network from its peers, then test endpoints.
+Synchronize gs on each network from its peers, then test endpoints.
 
-Source: bs (the built console executable) and endpoints/ (pytest suite).
+Source: gs (the built console executable) and endpoints/ (pytest suite).
 Output: pass/fail per network, nonzero exit on any failure.
 
 Run from the repository root:
-  python3 tools/sync_networks.py <bs> [network:height ...]
+  python3 tools/sync_networks.py <gs> [network:height ...]
 
 Each network syncs into a fresh store under a temporary directory, to the
 given maximum height, within the timeout. The smoke tests
@@ -133,10 +133,10 @@ def confirmed_height(offset=0):
         return None
 
 
-def start(bs, folder, network, height, peering=PUBLIC, offset=0):
-    """Write the configuration and start bs, returning the process."""
+def start(gs, folder, network, height, peering=PUBLIC, offset=0):
+    """Write the configuration and start gs, returning the process."""
     os.makedirs(folder)
-    config = os.path.join(folder, "bs.cfg")
+    config = os.path.join(folder, "gs.cfg")
     with open(config, "w") as file:
         file.write(CONFIG.format(store=os.path.join(folder, "store"),
             folder=folder, height=height, admin=ADMIN + offset,
@@ -146,13 +146,13 @@ def start(bs, folder, network, height, peering=PUBLIC, offset=0):
             network=peering.format(peer=REGTEST_PEER)))
 
     log = open(os.path.join(folder, "run.stdout"), "w")
-    return subprocess.Popen([bs, "--config", config, "--net", network,
+    return subprocess.Popen([gs, "--config", config, "--net", network,
         "--accept"], stdin=subprocess.PIPE, stdout=log,
         stderr=subprocess.STDOUT)
 
 
 def close(process, folder):
-    """Close bs gracefully (interrupt, then the exit prompt), True if clean."""
+    """Close gs gracefully (interrupt, then the exit prompt), True if clean."""
     if process.poll() is not None:
         return False
 
@@ -168,7 +168,7 @@ def close(process, folder):
         process.kill()
         return False
 
-    # bs waits at "Press <enter> to exit..." after shutdown.
+    # gs waits at "Press <enter> to exit..." after shutdown.
     try:
         process.communicate(b"\n", timeout=30)
     except subprocess.TimeoutExpired:
@@ -191,13 +191,13 @@ def wait(process, folder, name, height, timeout, offset=0):
     reached = None
     while time.time() - begin < timeout:
         if process.poll() is not None:
-            print("{}: bs exited with {}".format(name, process.returncode))
+            print("{}: gs exited with {}".format(name, process.returncode))
             tail(folder)
             return False
 
         with open(os.path.join(folder, "run.stdout"), errors="replace") as file:
             if "== shutdown ==" in file.read():
-                print("{}: bs shut down".format(name))
+                print("{}: gs shut down".format(name))
                 tail(folder)
                 return False
 
@@ -287,12 +287,12 @@ def generate(count):
     return True
 
 
-def regtest(bs, root, height, timeout):
+def regtest(gs, root, height, timeout):
     """Mine height blocks to one node and sync a second node from it."""
     print("regtest: mining {}".format(height), flush=True)
     miner = os.path.join(root, "regtest-miner")
     follower = os.path.join(root, "regtest-follower")
-    mining = start(bs, miner, "regtest", height, MINER)
+    mining = start(gs, miner, "regtest", height, MINER)
     syncing = None
     passed = False
     try:
@@ -307,14 +307,14 @@ def regtest(bs, root, height, timeout):
             return False
 
         print("regtest: syncing to {}".format(height), flush=True)
-        syncing = start(bs, follower, "regtest", height, FOLLOWER, OFFSET)
+        syncing = start(gs, follower, "regtest", height, FOLLOWER, OFFSET)
         passed = (wait(syncing, follower, "regtest-follower", height,
             timeout, OFFSET) and
             suite(follower, "regtest-follower", SMOKE, OFFSET))
     finally:
         for process, folder in ((syncing, follower), (mining, miner)):
             if process is not None and not close(process, folder):
-                print("regtest: bs did not close cleanly")
+                print("regtest: gs did not close cleanly")
                 tail(folder)
                 passed = False
 
@@ -340,14 +340,14 @@ def suite(folder, name, tests, offset=0):
     return passed
 
 
-def sync(bs, root, network, height, timeout):
+def sync(gs, root, network, height, timeout):
     """Sync one network to height, then test endpoints on mainnet."""
     if network == "regtest":
-        return regtest(bs, root, height, timeout)
+        return regtest(gs, root, height, timeout)
 
     folder = os.path.join(root, network)
     print("{}: syncing to {}".format(network, height), flush=True)
-    process = start(bs, folder, network, height)
+    process = start(gs, folder, network, height)
     if not wait(process, folder, network, height, timeout):
         close(process, folder)
         return False
@@ -356,7 +356,7 @@ def sync(bs, root, network, height, timeout):
     passed = suite(folder, network, tests)
 
     if not close(process, folder):
-        print("{}: bs did not close cleanly".format(network))
+        print("{}: gs did not close cleanly".format(network))
         tail(folder)
         return False
 
@@ -365,19 +365,19 @@ def sync(bs, root, network, height, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    parser.add_argument("bs", help="bs executable")
+    parser.add_argument("gs", help="gs executable")
     parser.add_argument("networks", nargs="*", default=DEFAULTS,
         help="network:height pairs")
     parser.add_argument("--timeout", type=int, default=1800,
         help="seconds allowed per network sync")
     options = parser.parse_args()
 
-    root = tempfile.mkdtemp(prefix="bs-networks-")
+    root = tempfile.mkdtemp(prefix="gs-networks-")
     failed = []
     try:
         for pair in options.networks:
             network, height = pair.split(":")
-            if not sync(options.bs, root, network, int(height),
+            if not sync(options.gs, root, network, int(height),
                 options.timeout):
                 failed.append(network)
     finally:
@@ -385,7 +385,7 @@ def main():
 
     faults = os.path.join(os.path.dirname(os.path.abspath(__file__)),
         "fault_tests.py")
-    if subprocess.run([sys.executable, faults, options.bs]).returncode:
+    if subprocess.run([sys.executable, faults, options.gs]).returncode:
         failed.append("faults")
 
     if failed:

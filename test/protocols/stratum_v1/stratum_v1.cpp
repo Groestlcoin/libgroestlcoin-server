@@ -27,7 +27,7 @@ static const code low_difficulty_share{ server::error::stratum_v1::low_difficult
 static const code unauthorized_worker{ server::error::stratum_v1::unauthorized_worker };
 static const code not_subscribed{ server::error::stratum_v1::not_subscribed };
 static const code not_implemented{ server::error::not_implemented };
-static const auto subsidy = 5'000'000'000_u64;
+static const auto subsidy = 51'200'000'000_u64;
 
 static chain::script p2kh(uint8_t fill)
 {
@@ -220,12 +220,12 @@ BC_AUTO_TEST_CASE(stratum_v1__mining_configure__other_extensions__declined)
 
 BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_difficulty__before_job__job_difficulty)
 {
-    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.5]})");
+    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.0001]})");
     subscribe();
     authorize(address(0x01));
     const auto difficulty = receive();
     BC_REQUIRE(suggested.at("result").as_bool());
-    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.5);
+    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.0001);
 }
 
 BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_difficulty__below_minimum__unchanged)
@@ -241,11 +241,11 @@ BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_difficulty__below_minimum__unchange
 BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_difficulty__after_job__job_reissued)
 {
     const auto job = start_job();
-    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.5]})");
+    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.0001]})");
     const auto difficulty = receive();
     const auto reissued = receive();
     BC_REQUIRE(suggested.at("result").as_bool());
-    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.5);
+    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.0001);
     BC_REQUIRE(reissued.at("params").as_array().at(0).as_string() == "00000001");
     BC_REQUIRE(!reissued.at("params").as_array().at(8).as_bool());
     BC_REQUIRE(reissued.at("params").as_array().at(2) == job.at("params").as_array().at(2));
@@ -274,7 +274,7 @@ BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_target__difficulty_one__job_difficu
     authorize(address(0x01));
     const auto difficulty = receive();
     BC_REQUIRE(suggested.at("result").as_bool());
-    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 1.0);
+    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 65535.0 / 1048575.0 / 256.0);
 }
 
 BC_AUTO_TEST_CASE(stratum_v1__mining_suggest_target__not_hash__unknown)
@@ -346,7 +346,7 @@ BC_AUTO_TEST_CASE(stratum_v1__mining_notify__first_job__expected)
     BC_REQUIRE(params.at(3).as_string() == encode_base16(suffix));
     BC_REQUIRE(params.at(4).as_array().empty());
     BC_REQUIRE(params.at(5).as_string() == server::encode_word(version));
-    BC_REQUIRE(params.at(6).as_string() == "1d00ffff");
+    BC_REQUIRE(params.at(6).as_string() == "1e0fffff");
     BC_REQUIRE_EQUAL(params.at(7).as_string().size(), 8u);
     BC_REQUIRE(params.at(8).as_bool());
 }
@@ -677,7 +677,7 @@ BC_FIXTURE_TEST_SUITE(stratum_v1_decay_tests, stratum_v1_decay_setup_fixture)
 
 BC_AUTO_TEST_CASE(stratum_v1__mining_notify__no_shares__difficulty_decayed)
 {
-    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.5]})");
+    const auto suggested = get(R"({"id":5,"method":"mining.suggest_difficulty","params":[0.0001]})");
     subscribe();
     authorize(address(0x01));
     const auto initial = receive();
@@ -685,10 +685,10 @@ BC_AUTO_TEST_CASE(stratum_v1__mining_notify__no_shares__difficulty_decayed)
     const auto difficulty = receive();
     const auto reissued = receive();
     BC_REQUIRE(suggested.at("result").as_bool());
-    BC_REQUIRE_EQUAL(initial.at("params").as_array().at(0).as_double(), 0.5);
+    BC_REQUIRE_EQUAL(initial.at("params").as_array().at(0).as_double(), 0.0001);
     BC_REQUIRE(job.at("method").as_string() == "mining.notify");
     BC_REQUIRE(difficulty.at("method").as_string() == "mining.set_difficulty");
-    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.125);
+    BC_REQUIRE_EQUAL(difficulty.at("params").as_array().at(0).as_double(), 0.000025);
     BC_REQUIRE(reissued.at("method").as_string() == "mining.notify");
     BC_REQUIRE(!reissued.at("params").as_array().at(8).as_bool());
 }

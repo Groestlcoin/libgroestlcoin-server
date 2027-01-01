@@ -98,8 +98,8 @@ void executor::dump_hardware(bool initialized) const
             logger(std::format("cuda ecc.... " BS_HARDWARE_ENABLED, cuda_ecc(), cuda_ecc_enabled()));
     }
 
-    const auto platform = build_name("bs", detected_tags());
-    const auto build = build_name("bs", compiled_tags());
+    const auto platform = build_name("gs", detected_tags());
+    const auto build = build_name("gs", compiled_tags());
     logger(std::format(BS_HARDWARE_BUILD, build));
     if (build != platform)
         logger(std::format(BS_HARDWARE_PLATFORM, platform));

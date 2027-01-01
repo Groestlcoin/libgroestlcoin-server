@@ -57,6 +57,14 @@ rpc_setup_fixture::rpc_setup_fixture(const initializer& setup,
             if (configure)
                 configure(config_);
 
+            // GRS regtest genesis carries the testnet proof limit. Enable the
+            // testnet-style easy window so fixture mining stays local.
+            if (config_.bitcoin.network == system::chain::selection::regtest)
+            {
+                config_.bitcoin.forks.retarget = true;
+                config_.bitcoin.forks.difficult = false;
+            }
+
             return config_.database;
         }()
     },
@@ -197,13 +205,13 @@ system::chain::block rpc_setup_fixture::regtest_block()
     };
 
     const auto root = coinbase.hash(false);
-    const auto target = chain::compact::expand(genesis.bits());
+    const auto target = chain::compact::expand(regtest.proof_of_work_limit);
     for (uint32_t nonce{}; nonce < max_uint32; ++nonce)
     {
         const header header
         {
-            0x20000000, genesis.hash(), root, add1(genesis.timestamp()),
-            genesis.bits(), nonce
+            0x20000000, genesis.hash(), root, genesis.timestamp() + 3,
+            regtest.proof_of_work_limit, nonce
         };
 
         if (to_uintx(header.hash()) <= target)

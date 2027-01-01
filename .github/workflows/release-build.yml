@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -15,23 +15,23 @@ on:
         required: false
         type: string
       tag-database:
-        description: "libbitcoin-database tag used for release generation."
+        description: "libgroestlcoin-database tag used for release generation."
         required: true
         type: string
       tag-network:
-        description: "libbitcoin-network tag used for release generation."
+        description: "libgroestlcoin-network tag used for release generation."
         required: true
         type: string
       tag-node:
-        description: "libbitcoin-node tag used for release generation."
+        description: "libgroestlcoin-node tag used for release generation."
         required: true
         type: string
       tag-server:
-        description: "libbitcoin-server tag used for release generation."
+        description: "libgroestlcoin-server tag used for release generation."
         required: true
         type: string
       tag-system:
-        description: "libbitcoin-system tag used for release generation."
+        description: "libgroestlcoin-system tag used for release generation."
         required: true
         type: string
       include-symbols:
@@ -84,15 +84,15 @@ jobs:
           for REPO in system database network node server; do
             TAG_VAR="TAG_${REPO}"
             TAG="${!TAG_VAR}"
-            REFS=$(git ls-remote "https://github.com/${OWNER}/libbitcoin-${REPO}" \
+            REFS=$(git ls-remote "https://github.com/${OWNER}/libgroestlcoin-${REPO}" \
               "refs/tags/${TAG}" "refs/tags/${TAG}^{}")
             SHA=$(echo "${REFS}" | awk '/\^\{\}$/ { print $1 }')
             SHA=${SHA:-$(echo "${REFS}" | awk 'NR == 1 { print $1 }')}
             if [[ -z "${SHA}" ]]; then
-              echo "::error::libbitcoin-${REPO} has no tag '${TAG}'"
+              echo "::error::libgroestlcoin-${REPO} has no tag '${TAG}'"
               exit 1
             fi
-            echo "libbitcoin-${REPO} ${TAG} → ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "libgroestlcoin-${REPO} ${TAG} → ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "${REPO}=${SHA}" >> "$GITHUB_OUTPUT"
           done
 
@@ -130,482 +130,482 @@ jobs:
       matrix:
         include:
           # ----- Linux x64 -----
-          - basename: bs-linux-x64
+          - basename: gs-linux-x64
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-sse41
+          - basename: gs-linux-x64-sse41
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sse41=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-shani
+          - basename: gs-linux-x64-shani
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-shani=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v2 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx2
+          - basename: gs-linux-x64-avx2
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx2-shani
+          - basename: gs-linux-x64-avx2-shani
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON -Denable-shani=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avxifma
+          - basename: gs-linux-x64-avxifma
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avxifma=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx512
+          - basename: gs-linux-x64-avx512
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx512-shani
+          - basename: gs-linux-x64-avx512-shani
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-shani=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx512-avxifma
+          - basename: gs-linux-x64-avx512-avxifma
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-avxifma=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-x64-avx512ifma
+          - basename: gs-linux-x64-avx512ifma
             host: x86_64-linux-gnu
             toolchain: x86_64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512ifma=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
           # ----- Linux arm64 -----
-          - basename: bs-linux-arm64
+          - basename: gs-linux-arm64
             host: aarch64-linux-gnu
             toolchain: aarch64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=armv8-a -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-arm64-sha2
+          - basename: gs-linux-arm64-sha2
             host: aarch64-linux-gnu
             toolchain: aarch64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha2=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=armv8-a+aes+sha2 -mtune=generic
             include-symbols: true
 
-          - basename: bs-linux-arm64-sha3
+          - basename: gs-linux-arm64-sha3
             host: aarch64-linux-gnu
             toolchain: aarch64-linux-gnu
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04-arm
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha3=ON
             linkflags: -static-libstdc++ -static-libgcc
             flags: -march=armv8.2-a+aes+sha2+sha3 -mtune=generic
             include-symbols: true
 
           # ----- macOS x64 -----
-          - basename: bs-macos-x64
+          - basename: gs-macos-x64
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-sse41
+          - basename: gs-macos-x64-sse41
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sse41=ON
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-shani
+          - basename: gs-macos-x64-shani
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-shani=ON
             flags: -march=x86-64-v2 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx2
+          - basename: gs-macos-x64-avx2
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx2-shani
+          - basename: gs-macos-x64-avx2-shani
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON -Denable-shani=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avxifma
+          - basename: gs-macos-x64-avxifma
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avxifma=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx512
+          - basename: gs-macos-x64-avx512
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx512-shani
+          - basename: gs-macos-x64-avx512-shani
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-shani=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx512-avxifma
+          - basename: gs-macos-x64-avx512-avxifma
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-avxifma=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-macos-x64-avx512ifma
+          - basename: gs-macos-x64-avx512ifma
             host: x86_64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512ifma=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
           # ----- macOS arm64 -----
-          - basename: bs-macos-arm64
+          - basename: gs-macos-arm64
             host: arm64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             flags: -march=armv8-a -mtune=apple-m1
             include-symbols: true
 
-          - basename: bs-macos-arm64-sha2
+          - basename: gs-macos-arm64-sha2
             host: arm64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha2=ON
             flags: -march=armv8-a+aes+sha2 -mtune=apple-m1
             include-symbols: true
 
-          - basename: bs-macos-arm64-sha3
+          - basename: gs-macos-arm64-sha3
             host: arm64-apple-darwin
             toolchain: darwin
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: apple
             deployment-target: "13.3"
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha3=ON
             flags: -march=armv8.2-a+aes+sha2+sha3 -mtune=apple-m1
             include-symbols: true
 
           # ----- Windows x64 -----
-          - basename: bs-windows-x64
+          - basename: gs-windows-x64
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-sse41
+          - basename: gs-windows-x64-sse41
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sse41=ON
             flags: -march=x86-64 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-shani
+          - basename: gs-windows-x64-shani
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-shani=ON
             flags: -march=x86-64-v2 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx2
+          - basename: gs-windows-x64-avx2
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx2-shani
+          - basename: gs-windows-x64-avx2-shani
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx2=ON -Denable-shani=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avxifma
+          - basename: gs-windows-x64-avxifma
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avxifma=ON
             flags: -march=x86-64-v3 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx512
+          - basename: gs-windows-x64-avx512
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx512-shani
+          - basename: gs-windows-x64-avx512-shani
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-shani=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx512-avxifma
+          - basename: gs-windows-x64-avx512-avxifma
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512=ON -Denable-avxifma=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-x64-avx512ifma
+          - basename: gs-windows-x64-avx512ifma
             host: x86_64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-avx512ifma=ON
             flags: -march=x86-64-v4 -mtune=generic
             include-symbols: true
 
           # ----- Windows arm64 -----
-          - basename: bs-windows-arm64
+          - basename: gs-windows-arm64
             host: aarch64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             flags: -march=armv8-a -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-arm64-sha2
+          - basename: gs-windows-arm64-sha2
             host: aarch64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha2=ON
             flags: -march=armv8-a+aes+sha2 -mtune=generic
             include-symbols: true
 
-          - basename: bs-windows-arm64-sha3
+          - basename: gs-windows-arm64-sha3
             host: aarch64-pc-windows-msvc
             toolchain: windows
             image-principle: ubuntu-24.04
             image-cross-verify: ubuntu-24.04
             sdk: windows
-            project: libbitcoin-server
-            program: bs
+            project: libgroestlcoin-server
+            program: gs
             options: -Denable-sha3=ON
             flags: -march=armv8.2-a+aes+sha2+sha3 -mtune=generic
             include-symbols: true
@@ -652,7 +652,7 @@ jobs:
 
     with:
       environment: azure
-      artifact-name: "bs-windows-*"
+      artifact-name: "gs-windows-*"
       exact-name: false
       output-name: signed-azure
 
@@ -679,9 +679,9 @@ jobs:
       require-signing: false
       environment: apple-application-developer
       output-name: signed-apple
-      artifact-name: "bs-macos-*"
+      artifact-name: "gs-macos-*"
       exact-name: false
-      file-glob: "bs-macos-*/*"
+      file-glob: "gs-macos-*/*"
 
   # ---------------------------------------------------------------------------
   # Merge principle + platform-signed overlays (ordered overwrite)
@@ -707,7 +707,7 @@ jobs:
       - name: Retrieve all principle artifacts
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          pattern: "bs-*"
+          pattern: "gs-*"
           path: artifacts
 
       # last writer wins
@@ -834,12 +834,12 @@ jobs:
             release/*/*
             release/*.asc
           body: |
-            **libbitcoin-server [${{ github.event.inputs.tag-server }}](https://github.com/${{ github.repository_owner }}/libbitcoin-server/tree/${{ github.event.inputs.tag-server }})**
+            **libgroestlcoin-server [${{ github.event.inputs.tag-server }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-server/tree/${{ github.event.inputs.tag-server }})**
 
             Built from:
-            - ${{ github.repository_owner }}/libbitcoin-database [${{ github.event.inputs.tag-database }}](https://github.com/${{ github.repository_owner }}/libbitcoin-database/tree/${{ github.event.inputs.tag-database }})
-            - ${{ github.repository_owner }}/libbitcoin-network [${{ github.event.inputs.tag-network }}](https://github.com/${{ github.repository_owner }}/libbitcoin-network/tree/${{ github.event.inputs.tag-network }})
-            - ${{ github.repository_owner }}/libbitcoin-node [${{ github.event.inputs.tag-node }}](https://github.com/${{ github.repository_owner }}/libbitcoin-node/tree/${{ github.event.inputs.tag-node }})
-            - ${{ github.repository_owner }}/libbitcoin-server [${{ github.event.inputs.tag-server }}](https://github.com/${{ github.repository_owner }}/libbitcoin-server/tree/${{ github.event.inputs.tag-server }})
-            - ${{ github.repository_owner }}/libbitcoin-system [${{ github.event.inputs.tag-system }}](https://github.com/${{ github.repository_owner }}/libbitcoin-system/tree/${{ github.event.inputs.tag-system }})
+            - ${{ github.repository_owner }}/libgroestlcoin-database [${{ github.event.inputs.tag-database }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-database/tree/${{ github.event.inputs.tag-database }})
+            - ${{ github.repository_owner }}/libgroestlcoin-network [${{ github.event.inputs.tag-network }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-network/tree/${{ github.event.inputs.tag-network }})
+            - ${{ github.repository_owner }}/libgroestlcoin-node [${{ github.event.inputs.tag-node }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-node/tree/${{ github.event.inputs.tag-node }})
+            - ${{ github.repository_owner }}/libgroestlcoin-server [${{ github.event.inputs.tag-server }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-server/tree/${{ github.event.inputs.tag-server }})
+            - ${{ github.repository_owner }}/libgroestlcoin-system [${{ github.event.inputs.tag-system }}](https://github.com/${{ github.repository_owner }}/libgroestlcoin-system/tree/${{ github.event.inputs.tag-system }})
             ${{ steps.sig.outputs.signed == 'true' && 'Signed with public_key.asc file below.' || '' }}

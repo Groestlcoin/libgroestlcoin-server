@@ -25,7 +25,7 @@ export LC_ALL=C
 #   mem log 0 (on-die GPU, unified memory).
 #
 # ./profile-posix.sh -b './bn' -a '-c ./bn.cfg' -i 5 -D nvme0n1p6 -n wlp2s0
-# ./profile-posix.sh -b './bs' -a '--config ./bs.cfg' -i 5 -D disk0 -n en0
+# ./profile-posix.sh -b './gs' -a '--config ./gs.cfg' -i 5 -D disk0 -n en0
 
 os=$(uname -s)   # Linux | Darwin
 

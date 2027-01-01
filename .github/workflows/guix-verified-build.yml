@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       basename:
-        description: "Artifact / binary basename (e.g. bs-linux-x64)."
+        description: "Artifact / binary basename (e.g. gs-linux-x64)."
         required: true
         type: string
 
@@ -78,16 +78,16 @@ on:
           - windows
 
       project:
-        description: "Project name override (default: libbitcoin-server)."
+        description: "Project name override (default: libgroestlcoin-server)."
         required: false
         type: string
-        default: libbitcoin-server
+        default: libgroestlcoin-server
 
       program:
         description: "Program name override (used for selector builds)."
         required: false
         type: string
-        default: bs
+        default: gs
 
       deployment-target:
         description: "macOS deployment target (e.g. 13.3)."
@@ -101,23 +101,23 @@ on:
         default: false
 
       ref-database:
-        description: "libbitcoin-database branch, tag, or commit."
+        description: "libgroestlcoin-database branch, tag, or commit."
         required: true
         type: string
       ref-network:
-        description: "libbitcoin-network branch, tag, or commit."
+        description: "libgroestlcoin-network branch, tag, or commit."
         required: true
         type: string
       ref-node:
-        description: "libbitcoin-node branch, tag, or commit."
+        description: "libgroestlcoin-node branch, tag, or commit."
         required: true
         type: string
       ref-server:
-        description: "libbitcoin-server branch, tag, or commit."
+        description: "libgroestlcoin-server branch, tag, or commit."
         required: true
         type: string
       ref-system:
-        description: "libbitcoin-system branch, tag, or commit."
+        description: "libgroestlcoin-system branch, tag, or commit."
         required: true
         type: string
 
@@ -169,11 +169,11 @@ on:
       project:
         type: string
         required: false
-        default: libbitcoin-server
+        default: libgroestlcoin-server
       program:
         type: string
         required: false
-        default: bs
+        default: gs
       deployment-target:
         type: string
         required: false
@@ -239,11 +239,11 @@ jobs:
             NAME="REF_${REPO}"
             REF="${!NAME}"
             if [[ -z "${REF}" ]]; then
-              echo "No ref supplied for libbitcoin-${REPO}."
+              echo "No ref supplied for libgroestlcoin-${REPO}."
               exit 1
             fi
 
-            REFS=$(git ls-remote "https://github.com/${OWNER}/libbitcoin-${REPO}" \
+            REFS=$(git ls-remote "https://github.com/${OWNER}/libgroestlcoin-${REPO}" \
               "refs/heads/${REF}" "refs/tags/${REF}" "refs/tags/${REF}^{}" 2>/dev/null || true)
 
             SHA=$(echo "${REFS}" | awk '/\^\{\}$/ { print $1 }')
@@ -253,12 +253,12 @@ jobs:
               if [[ "${REF}" =~ ^[0-9a-f]{40}$ ]]; then
                 SHA="${REF}"
               else
-                echo "libbitcoin-${REPO} has no branch, tag, or commit '${REF}'."
+                echo "libgroestlcoin-${REPO} has no branch, tag, or commit '${REF}'."
                 exit 1
               fi
             fi
 
-            echo "libbitcoin-${REPO} ${REF} ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "libgroestlcoin-${REPO} ${REF} ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "${REPO}=${SHA}" >> "$GITHUB_OUTPUT"
           done
 

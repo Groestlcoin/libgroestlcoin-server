@@ -11,7 +11,7 @@ header comment).
    usage text):
 
         ./profile-posix.sh -b ./bn -a '-c ./bn.cfg' -i 5 -D nvme0n1 -n eth0,eth1
-        ./profile-posix.sh -b ./bs -a '--config ./bs.cfg' -i 5 -D disk0 -n en0
+        ./profile-posix.sh -b ./gs -a '--config ./gs.cfg' -i 5 -D disk0 -n en0
         .\profile-windows.ps1 -Binary .\bn.exe -Args '-c .\bn.cfg' -Disk '0 C:' -Nic 'Ethernet'
 
    profile-posix.sh dispatches on uname (Linux and macOS). Add `-g` (`-Gpu`)

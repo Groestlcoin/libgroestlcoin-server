@@ -22,9 +22,9 @@ function families(samples: [string, Labels, number][]) {
 test('server identity reads the build label and converts the node start to milliseconds', () => {
   const snapshot = parseMetrics(
     families([
-      ['bs_build_info', { version: '4.0' }, 1],
+      ['gs_build_info', { version: '4.0' }, 1],
       ['process_start_time_seconds', {}, 1_800_000_000],
-      ['bs_system_cores', {}, 12],
+      ['gs_system_cores', {}, 12],
       ['process_max_fds', {}, 65_536],
     ])
   );
@@ -39,10 +39,10 @@ test('server identity reads the build label and converts the node start to milli
 test('server identity tolerates missing platform metrics and ignores ambiguous samples', () => {
   const snapshot = parseMetrics(
     families([
-      ['bs_build_info', { version: '4.0' }, 1],
-      ['bs_build_info', { version: '4.1' }, 1],
+      ['gs_build_info', { version: '4.0' }, 1],
+      ['gs_build_info', { version: '4.1' }, 1],
       ['process_start_time_seconds', {}, 100],
-      ['bs_system_cores', {}, 0],
+      ['gs_system_cores', {}, 0],
     ])
   );
   expect(serverIdentity(snapshot)).toEqual({
@@ -51,16 +51,16 @@ test('server identity tolerates missing platform metrics and ignores ambiguous s
     cores: null,
     fileDescriptorLimit: null,
   });
-  expect(serverIdentity(parseMetrics(families([['bs_build_info', {}, 1]]))).version).toBeNull();
+  expect(serverIdentity(parseMetrics(families([['gs_build_info', {}, 1]]))).version).toBeNull();
 });
 
 test('server identity rejects invalid dates and counts without losing other fields', () => {
   for (const seconds of [0, -1, 0.5, Number.MAX_SAFE_INTEGER]) {
     const snapshot = parseMetrics(
       families([
-        ['bs_build_info', { version: '  ' }, 1],
+        ['gs_build_info', { version: '  ' }, 1],
         ['process_start_time_seconds', {}, seconds],
-        ['bs_system_cores', {}, 4],
+        ['gs_system_cores', {}, 4],
         ['process_max_fds', {}, -1],
       ])
     );
@@ -79,15 +79,15 @@ function metrics(sent: number, closed: number, cpu: number) {
       ['process_start_time_seconds', {}, 100],
       ['process_cpu_seconds_total', {}, cpu],
       ['process_resident_memory_bytes', {}, 250],
-      ['bs_bytes_sent_total', {}, sent],
-      ['bs_peers', { direction: 'outbound' }, 10],
-      ['bs_peer_ping_seconds', { stat: 'average' }, 0.125],
-      ['bs_channel_closed_total', { reason: 'timeout' }, closed],
-      ['bs_channel_closed_total', { reason: 'stalled' }, 1],
-      ['bs_connections', { service: 'native' }, 3],
-      ['bs_connections', { service: 'admin' }, 2],
-      ['bs_connections_limit', { service: 'admin' }, 10],
-      ['bs_connections_limit', { service: 'esplora' }, 0],
+      ['gs_bytes_sent_total', {}, sent],
+      ['gs_peers', { direction: 'outbound' }, 10],
+      ['gs_peer_ping_seconds', { stat: 'average' }, 0.125],
+      ['gs_channel_closed_total', { reason: 'timeout' }, closed],
+      ['gs_channel_closed_total', { reason: 'stalled' }, 1],
+      ['gs_connections', { service: 'native' }, 3],
+      ['gs_connections', { service: 'admin' }, 2],
+      ['gs_connections_limit', { service: 'admin' }, 10],
+      ['gs_connections_limit', { service: 'esplora' }, 0],
     ])
   );
 }
@@ -124,13 +124,13 @@ test('admin_metrics__record__failed_poll__resets_rates', () => {
 
 test('selectors match samples across families and reject ambiguous labels only for gauges', () => {
   const snapshot = parseMetrics(families([
-    ['bs_connections', { service: 'native' }, 3],
-    ['bs_connections', { service: 'admin' }, 2],
+    ['gs_connections', { service: 'native' }, 3],
+    ['gs_connections', { service: 'admin' }, 2],
   ]));
   snapshot.push({
     name: 'other',
     type: 'gauge',
-    samples: [{ name: 'bs_connections', labels: { service: 'native' }, value: 1 }],
+    samples: [{ name: 'gs_connections', labels: { service: 'native' }, value: 1 }],
   });
   const points = new AdminMetricsTracker().record(snapshot, 0);
   expect(points.get('metrics:connections-native')).toBeNull();

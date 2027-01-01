@@ -3,16 +3,16 @@ import { long, short } from './i18n'
 
 export const manifest = setupManifest({
   id: 'bitcoin-server',
-  title: 'Bitcoin Server',
+  title: 'Groestlcoin Server',
   license: 'AGPL-3.0',
-  packageRepo: 'https://github.com/libbitcoin/libbitcoin-server',
-  upstreamRepo: 'https://github.com/libbitcoin/libbitcoin-server',
-  marketingUrl: 'https://libbitcoin.org',
+  packageRepo: 'https://github.com/Groestlcoin/libgroestlcoin-server',
+  upstreamRepo: 'https://github.com/Groestlcoin/libgroestlcoin-server',
+  marketingUrl: 'https://groestlcoin.org',
   donationUrl: null,
   description: { short, long },
   volumes: ['main'],
   images: {
-    bs: {
+    gs: {
       source: { dockerTag: '@IMAGE@' },
       arch: ['x86_64', 'aarch64'],
       emulateMissing: false,

@@ -36,4 +36,4 @@
 
 // This must be the first console source linked (see BC_USE_HARDWARE_CHECK).
 // Other includes may emit code that is not limited to the base instruction set.
-BC_USE_HARDWARE_CHECK(BS_HARDWARE_REQUIRED, "bs")
+BC_USE_HARDWARE_CHECK(BS_HARDWARE_REQUIRED, "gs")

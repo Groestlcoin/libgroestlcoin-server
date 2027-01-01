@@ -44,37 +44,37 @@ BC_AUTO_TEST_CASE(template__minimum_timestamp__before_bip113__context_timestamp)
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip94_first_of_period__previous_less_limit)
 {
-    const context ctx{ flags::bip113_rule | flags::time_warp_patch, 10'000, 100, 2016, 0, hard, 10'000, 0 };
+    const context ctx{ flags::bip113_rule | flags::time_warp_patch, 10'000, 100, 20160, 0, hard, 10'000, 0 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 9'400u);
 }
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip54_timewarp_first_of_period__previous_less_limit)
 {
-    const context ctx{ flags::bip113_rule | flags::bip54_timewarp_rule, 10'000, 100, 2016, 0, hard, 10'000, 0 };
+    const context ctx{ flags::bip113_rule | flags::bip54_timewarp_rule, 10'000, 100, 20160, 0, hard, 10'000, 0 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 2'800u);
 }
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip54_timewarp_within_period__above_median_time_past)
 {
-    const context ctx{ flags::bip113_rule | flags::bip54_timewarp_rule, 10'000, 100, 2017, 0, hard, 10'000, 0 };
+    const context ctx{ flags::bip113_rule | flags::bip54_timewarp_rule, 10'000, 100, 20161, 0, hard, 10'000, 0 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 101u);
 }
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip94_floor_below_median_time_past__above_median_time_past)
 {
-    const context ctx{ flags::bip113_rule | flags::time_warp_patch, 300, 100, 2016, 0, hard, 300, 0 };
+    const context ctx{ flags::bip113_rule | flags::time_warp_patch, 300, 100, 20160, 0, hard, 300, 0 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 101u);
 }
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip54_timespan_last_of_period__retarget_timestamp)
 {
-    const context ctx{ flags::bip113_rule | flags::bip54_timespan_rule, 9'000, 100, 4031, 0, hard, 9'000, 5'000 };
+    const context ctx{ flags::bip113_rule | flags::bip54_timespan_rule, 9'000, 100, 40319, 0, hard, 9'000, 5'000 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 5'000u);
 }
 
 BC_AUTO_TEST_CASE(template__minimum_timestamp__bip54_timespan_within_period__above_median_time_past)
 {
-    const context ctx{ flags::bip113_rule | flags::bip54_timespan_rule, 9'000, 100, 4030, 0, hard, 9'000, 5'000 };
+    const context ctx{ flags::bip113_rule | flags::bip54_timespan_rule, 9'000, 100, 40318, 0, hard, 9'000, 5'000 };
     BC_REQUIRE_EQUAL(minimum_timestamp(ctx, mainnet), 101u);
 }
 
@@ -86,14 +86,14 @@ BC_AUTO_TEST_CASE(template__easy_timestamp__mainnet__empty)
 
 BC_AUTO_TEST_CASE(template__easy_timestamp__testnet_retarget_height__empty)
 {
-    const context ctx{ flags::bip113_rule, 1'000, 100, 2016, 0, hard, 1'000, 0 };
+    const context ctx{ flags::bip113_rule, 1'000, 100, 20160, 0, hard, 1'000, 0 };
     BC_REQUIRE(!easy_timestamp(ctx, testnet).has_value());
 }
 
 BC_AUTO_TEST_CASE(template__easy_timestamp__testnet__above_two_spacings_after_previous)
 {
     const context ctx{ flags::bip113_rule, 1'000, 100, 5, 0, hard, 1'000, 0 };
-    BC_REQUIRE_EQUAL(easy_timestamp(ctx, testnet).value(), 2'201u);
+    BC_REQUIRE_EQUAL(easy_timestamp(ctx, testnet).value(), 1'121u);
 }
 
 BC_AUTO_TEST_CASE(template__work_required__mainnet_late__context_work)
@@ -105,18 +105,18 @@ BC_AUTO_TEST_CASE(template__work_required__mainnet_late__context_work)
 BC_AUTO_TEST_CASE(template__work_required__testnet_two_spacings__context_work)
 {
     const context ctx{ flags::bip113_rule, 1'000, 100, 5, 0, hard, 1'000, 0 };
-    BC_REQUIRE_EQUAL(work_required(ctx, 2'200, testnet), hard);
+    BC_REQUIRE_EQUAL(work_required(ctx, 1'120, testnet), hard);
 }
 
 BC_AUTO_TEST_CASE(template__work_required__testnet_above_two_spacings__proof_of_work_limit)
 {
     const context ctx{ flags::bip113_rule, 1'000, 100, 5, 0, hard, 1'000, 0 };
-    BC_REQUIRE_EQUAL(work_required(ctx, 2'201, testnet), testnet.proof_of_work_limit);
+    BC_REQUIRE_EQUAL(work_required(ctx, 1'121, testnet), testnet.proof_of_work_limit);
 }
 
 BC_AUTO_TEST_CASE(template__work_required__testnet_retarget_height_late__context_work)
 {
-    const context ctx{ flags::bip113_rule, 1'000, 100, 2016, 0, hard, 1'000, 0 };
+    const context ctx{ flags::bip113_rule, 1'000, 100, 20160, 0, hard, 1'000, 0 };
     BC_REQUIRE_EQUAL(work_required(ctx, 9'000, testnet), hard);
 }
 

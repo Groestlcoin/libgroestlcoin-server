@@ -1,14 +1,14 @@
-; Inno Setup script for libbitcoin-server, defined on the iscc command line:
+; Inno Setup script for libgroestlcoin-server, defined on the iscc command line:
 ; AppVersion, Architecture (x64os|arm64), SourceDir, OutputDir, OutputBase,
 ; Selector, Baseline, BaselineRequires, Optimized, OptimizedRequires.
 
 [Setup]
 AppId={{6F1C0B7E-3D2A-4C5B-9E8F-1A2B3C4D5E6F}
-AppName=Libbitcoin Server
+AppName=Libgroestlcoin Server
 AppVersion={#AppVersion}
-AppPublisher=libbitcoin
-AppPublisherURL=https://github.com/libbitcoin/libbitcoin-server
-DefaultDirName={autopf}\Libbitcoin Server
+AppPublisher=libgroestlcoin
+AppPublisherURL=https://github.com/Groestlcoin/libgroestlcoin-server
+DefaultDirName={autopf}\Libgroestlcoin Server
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed={#Architecture}
@@ -18,7 +18,7 @@ OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBase}
 Compression=lzma2
 SolidCompression=yes
-UninstallDisplayName=Libbitcoin Server
+UninstallDisplayName=Libgroestlcoin Server
 
 [Tasks]
 Name: "modifypath"; Description: "Add the installation directory to the system PATH"
@@ -34,7 +34,7 @@ Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environmen
     Tasks: modifypath; Check: NotInPath(ExpandConstant('{app}'))
 
 [UninstallDelete]
-Type: files; Name: "{app}\bs.exe"
+Type: files; Name: "{app}\gs.exe"
 Type: dirifempty; Name: "{app}"
 
 [Code]
@@ -104,7 +104,7 @@ begin
     Variant := '{#Baseline}'
   else
   begin
-    SuppressibleMsgBox('This processor supports no packaged variant of bs.', mbCriticalError, MB_OK, IDOK);
+    SuppressibleMsgBox('This processor supports no packaged variant of gs.', mbCriticalError, MB_OK, IDOK);
     Exit;
   end;
 
@@ -118,7 +118,7 @@ begin
   begin
     ExtractTemporaryFile(Variant);
     ForceDirectories(ExpandConstant('{app}'));
-    if not FileCopy(ExpandConstant('{tmp}\') + Variant, ExpandConstant('{app}\bs.exe'), False) then
+    if not FileCopy(ExpandConstant('{tmp}\') + Variant, ExpandConstant('{app}\gs.exe'), False) then
       RaiseException('Unable to install ' + Variant + '.');
   end;
 end;

@@ -58,13 +58,13 @@ BC_AUTO_TEST_CASE(native__configuration__json__expected)
 
     const auto& prefix = object.at("prefix").as_object();
     BC_REQUIRE_EQUAL(prefix.size(), 9u);
-    BC_REQUIRE_EQUAL(prefix.at("p2kh").as_int64(), 0x00);
+    BC_REQUIRE_EQUAL(prefix.at("p2kh").as_int64(), 0x24);
     BC_REQUIRE_EQUAL(prefix.at("p2sh").as_int64(), 0x05);
     BC_REQUIRE_EQUAL(prefix.at("wif").as_int64(), 0x80);
-    BC_REQUIRE_EQUAL(prefix.at("witness").as_string(), "bc");
-    BC_REQUIRE_EQUAL(prefix.at("silent").as_string(), "sp");
-    BC_REQUIRE_EQUAL(prefix.at("silent_scan").as_string(), "spscan");
-    BC_REQUIRE_EQUAL(prefix.at("silent_spend").as_string(), "spspend");
+    BC_REQUIRE_EQUAL(prefix.at("witness").as_string(), "grs");
+    BC_REQUIRE_EQUAL(prefix.at("silent").as_string(), "grssp");
+    BC_REQUIRE_EQUAL(prefix.at("silent_scan").as_string(), "grsspscan");
+    BC_REQUIRE_EQUAL(prefix.at("silent_spend").as_string(), "grsspspend");
     BC_REQUIRE_EQUAL(prefix.at("hd_private").as_int64(), 0x0488ade4);
     BC_REQUIRE_EQUAL(prefix.at("hd_public").as_int64(), 0x0488b21e);
 

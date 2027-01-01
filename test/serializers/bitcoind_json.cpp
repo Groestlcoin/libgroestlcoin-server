@@ -283,7 +283,7 @@ BC_AUTO_TEST_CASE(bitcoind_json__chain_states_entry__top__expected)
     const auto out = chain_states_entry(query_, link, 1.0, true);
     BC_REQUIRE_EQUAL(std::get<uint64_t>(out.at("blocks").value()), 9u);
     BC_REQUIRE_EQUAL(std::get<network::rpc::string_t>(out.at("bestblockhash").value()), encode_hash(test::block9_hash));
-    BC_REQUIRE_EQUAL(std::get<network::rpc::string_t>(out.at("bits").value()), "1d00ffff");
+    BC_REQUIRE_EQUAL(std::get<network::rpc::string_t>(out.at("bits").value()), "1e0fffff");
     BC_REQUIRE(std::get<bool>(out.at("validated").value()));
 }
 
@@ -309,7 +309,7 @@ BC_AUTO_TEST_CASE(bitcoind_json__inject_activity__watched_output__receive_and_sp
 
     const json_t amount{ system::json::decimal{ 9, 8 } };
     array_t out{};
-    inject_activity(out, *block, 10, blockhash, watch, 0x00, 0x05, "bc", 0);
+    inject_activity(out, *block, 10, blockhash, watch, 0x24, 0x05, "grs", 0);
     BC_REQUIRE_EQUAL(out.size(), 2u);
 
     const auto& receive = std::get<object_t>(out.at(0).value());
@@ -331,13 +331,13 @@ BC_AUTO_TEST_CASE(bitcoind_json__inject_activity__watched_output__receive_and_sp
     BC_REQUIRE_EQUAL(std::get<uint32_t>(spend.at("prevout_vout").value()), 0u);
 
     const auto& prevout_spk = std::get<json_t>(spend.at("prevout_spk").value());
-    BC_REQUIRE_EQUAL(as_text(prevout_spk.at("address")), "1BaMPFdqMUQ46BV8iRcwbVfsam57oBLMM");
+    BC_REQUIRE_EQUAL(as_text(prevout_spk.at("address")), "FVMHoHz1Pr9wVhCc1pR6Q7HzXk32kN8yGQ");
 }
 
 BC_AUTO_TEST_CASE(bitcoind_json__inject_activity__unwatched__empty)
 {
     network::rpc::array_t out{};
-    inject_activity(out, test::block1, 1, encode_hash(test::block1_hash), {}, 0x00, 0x05, "bc", 0);
+    inject_activity(out, test::block1, 1, encode_hash(test::block1_hash), {}, 0x24, 0x05, "grs", 0);
     BC_REQUIRE(out.empty());
 }
 

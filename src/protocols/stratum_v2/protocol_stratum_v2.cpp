@@ -507,7 +507,7 @@ void protocol_stratum_v2::send_job(rig& rig,
         const new_mining_job standard
         {
             state.id, id, start, held.context.version,
-            coinbase_root(bitcoin_hash(coinbase), held.branch)
+            coinbase_root(sha256_hash(coinbase), held.branch)
         };
 
         SEND(standard, handle_send, _1);

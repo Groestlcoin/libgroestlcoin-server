@@ -282,7 +282,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblockheader__genesis__self_inclusive_medianti
 BC_AUTO_TEST_CASE(bitcoind_rpc__getblockheader__top__promoted_mediantime)
 {
     const auto response = rpc("getblockheader", hash_param(test::block9_hash, "true"));
-    BC_REQUIRE_EQUAL(response.at("result").at("mediantime").as_int64(), 1231471428);
+    BC_REQUIRE_EQUAL(response.at("result").at("mediantime").as_int64(), 1231471789);
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getblockchaininfo__ten_block_store__expected)
@@ -300,19 +300,19 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblockchaininfo__ten_block_store__expected)
     BC_REQUIRE(result.at("size_on_disk").as_int64() > 0);
 }
 
-// Ten blocks at minimum difficulty: cumulative work is 10 * 0x0100010001.
+// Ten blocks at minimum difficulty: cumulative work is 10 * 0x00100001.
 BC_AUTO_TEST_CASE(bitcoind_rpc__getblockchaininfo__ten_block_store__chainwork)
 {
     const auto response = rpc("getblockchaininfo");
     const auto& result = response.at("result");
-    BC_REQUIRE_EQUAL(as_text(result.at("chainwork")), "0000000000000000000000000000000000000000000000000000000a000a000a");
+    BC_REQUIRE_EQUAL(as_text(result.at("chainwork")), "0000000000000000000000000000000000000000000000000000000000a0000a");
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getblock__block9__chainwork)
 {
     const auto response = rpc("getblock", hash_param(test::block9_hash, "1"));
     const auto& result = response.at("result");
-    BC_REQUIRE_EQUAL(as_text(result.at("chainwork")), "0000000000000000000000000000000000000000000000000000000a000a000a");
+    BC_REQUIRE_EQUAL(as_text(result.at("chainwork")), "0000000000000000000000000000000000000000000000000000000000a0000a");
 }
 
 // The top header context has no taproot flags.
@@ -706,7 +706,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getnetworkhashps__genesis_height__zero_window)
 BC_AUTO_TEST_CASE(bitcoind_rpc__getnetworkhashps__nine_block_window__work_over_timespan)
 {
     const auto work = (test::genesis.header().proof() * 9u).convert_to<double>();
-    const auto span = test::block9.header().timestamp() - test::genesis.header().timestamp();
+    const auto span = test::genesis.header().timestamp() - test::block1.header().timestamp();
     const auto response = rpc("getnetworkhashps", "[9, 9]");
     BC_REQUIRE_EQUAL(response.at("result").as_double(), work / span);
 }
@@ -734,13 +734,13 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getmininginfo__ten_block_store__expected)
     const auto response = rpc("getmininginfo");
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(result.at("blocks").as_int64(), 9);
-    BC_REQUIRE_EQUAL(result.at("difficulty").as_double(), 1.0);
+    BC_REQUIRE_EQUAL(result.at("difficulty").as_double(), 65535.0 / 1048575.0 / 256.0);
     BC_REQUIRE_EQUAL(result.at("pooledtx").as_int64(), 0);
     BC_REQUIRE_EQUAL(result.at("blockmintxfee").as_double(), 0.0);
     BC_REQUIRE_EQUAL(as_text(result.at("chain")), "main");
     BC_REQUIRE(!result.as_object().contains("currentblockweight"));
     BC_REQUIRE_EQUAL(result.at("next").at("height").as_int64(), 10);
-    BC_REQUIRE_EQUAL(result.at("next").at("difficulty").as_double(), 1.0);
+    BC_REQUIRE_EQUAL(result.at("next").at("difficulty").as_double(), 65535.0 / 1048575.0 / 256.0);
     BC_REQUIRE(result.at("warnings").as_array().empty());
 }
 
@@ -755,7 +755,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getmininginfo__ten_block_store__default_network_
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__one_in_one_out__hex)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").is_string());
 }
@@ -763,7 +763,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__one_in_one_out__hex)
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__amount__exact_satoshis)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 83052.07783498}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 83052.07783498}]");
     const auto decoded = rpc("decoderawtransaction", "[\"" + std::string{ as_text(created.at("result")) } + "\"]");
     BC_REQUIRE_EQUAL(decoded.at("result").at("vout").at(0).at("value").as_double(), 83052.07783498);
 }
@@ -771,7 +771,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__amount__exact_satoshis)
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__string_amount__exact_satoshis)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": \"83052.07783498\"}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": \"83052.07783498\"}]");
     const auto decoded = rpc("decoderawtransaction", "[\"" + std::string{ as_text(created.at("result")) } + "\"]");
     BC_REQUIRE_EQUAL(decoded.at("result").at("vout").at(0).at("value").as_double(), 83052.07783498);
 }
@@ -779,14 +779,14 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__string_amount__exact_satos
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__inexact_amount__type_error)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": \"0.000000001\"}]");
+    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": \"0.000000001\"}]");
     BC_REQUIRE_MESSAGE(has_code(response, -3), response);
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__excess_amount__error)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 21000001}]");
+    const auto response = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 21000001}]");
     BC_REQUIRE_MESSAGE(has_code(response, -3), response);
 }
 
@@ -1287,7 +1287,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__combinerawtransaction__witness_script_hash_key__
 BC_AUTO_TEST_CASE(bitcoind_rpc__decoderawtransaction__iswitness_false__round_trips)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\", false]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").is_object());
@@ -1297,7 +1297,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decoderawtransaction__iswitness_false__round_tri
 BC_AUTO_TEST_CASE(bitcoind_rpc__decoderawtransaction__created__round_trips)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").is_object());
@@ -1309,7 +1309,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decoderawtransaction__created__round_trips)
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__default__replaceable_sequence)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("version").as_int64(), 2);
     BC_REQUIRE_EQUAL(response.at("result").at("vin").at(0).at("sequence").as_int64(), 4294967293);
@@ -1318,7 +1318,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__default__replaceable_seque
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__not_replaceable__final_sequence)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}, 0, false]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}, 0, false]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("vin").at(0).at("sequence").as_int64(), 4294967295);
 }
@@ -1326,7 +1326,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__not_replaceable__final_seq
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__locktime_not_replaceable__near_final_sequence)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}, 500, false]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}, 500, false]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("locktime").as_int64(), 500);
     BC_REQUIRE_EQUAL(response.at("result").at("vin").at(0).at("sequence").as_int64(), 4294967294);
@@ -1335,7 +1335,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__locktime_not_replaceable__
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__explicit_sequence__overrides)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0,\"sequence\":42}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0,\"sequence\":42}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("vin").at(0).at("sequence").as_int64(), 42);
 }
@@ -1343,7 +1343,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__explicit_sequence__overrid
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__array_outputs__repeated_address)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], [{\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}, {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.002}]]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], [{\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}, {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.002}]]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("vout").as_array().size(), 2u);
 }
@@ -1351,7 +1351,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__array_outputs__repeated_ad
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__version_three__decodes)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}, 0, true, 3]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}, 0, true, 3]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("version").as_int64(), 3);
 }
@@ -1359,7 +1359,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__version_three__decodes)
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__replaceable__bip125_sequence)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}, 0, true]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}, 0, true]");
     const auto response = rpc("decoderawtransaction", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(response.at("result").at("vin").at(0).at("sequence").as_int64(), 4294967293);
 }
@@ -1428,7 +1428,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decodescript__p2kh__descriptor_and_segwit)
     BC_REQUIRE_EQUAL(as_text(result.at("desc")), "addr(" + address + ")#" + system::wallet::descriptor::to_checksum("addr(" + address + ")"));
     const auto& segwit = result.at("segwit");
     BC_REQUIRE_EQUAL(as_text(segwit.at("type")), "witness_v0_scripthash");
-    BC_REQUIRE(as_text(segwit.at("address")).starts_with("bc1q"));
+    BC_REQUIRE(as_text(segwit.at("address")).starts_with("grs1q"));
     BC_REQUIRE(segwit.as_object().contains("p2sh-segwit"));
 }
 
@@ -1447,7 +1447,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decodescript__witness_program__no_segwit)
     const auto response = rpc("decodescript", "[\"0014751e76e8199196d454941c45d1b3a323f1433bd6\"]");
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(as_text(result.at("type")), "witness_v0_keyhash");
-    BC_REQUIRE_EQUAL(as_text(result.at("address")), "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4");
+    BC_REQUIRE_EQUAL(as_text(result.at("address")), "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5");
     BC_REQUIRE_EQUAL(as_text(result.at("asm")), "0 751e76e8199196d454941c45d1b3a323f1433bd6");
     BC_REQUIRE(!result.as_object().contains("hex"));
     BC_REQUIRE(!result.as_object().contains("segwit"));
@@ -1455,14 +1455,14 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decodescript__witness_program__no_segwit)
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__validateaddress__genesis__valid)
 {
-    const auto response = rpc("validateaddress", "[\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\"]");
+    const auto response = rpc("validateaddress", "[\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").at("isvalid").as_bool());
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__validateaddress__genesis__expected_script)
 {
-    const auto response = rpc("validateaddress", "[\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\"]");
+    const auto response = rpc("validateaddress", "[\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\"]");
     BC_REQUIRE_EQUAL(as_text(response.at("result").at("scriptPubKey")), "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac");
 }
 
@@ -1483,7 +1483,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__foreign_network__invalid_a
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__validateaddress__witness__expected_script)
 {
-    const auto response = rpc("validateaddress", "[\"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\"]");
+    const auto response = rpc("validateaddress", "[\"grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").at("iswitness").as_bool());
     BC_REQUIRE_EQUAL(as_text(response.at("result").at("scriptPubKey")), "0014751e76e8199196d454941c45d1b3a323f1433bd6");
@@ -2132,16 +2132,13 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblockhash__websocket_type_error__answered)
 BC_AUTO_TEST_CASE(bitcoind_rpc__getdifficulty__ten_block_store__one)
 {
     const auto response = rpc("getdifficulty");
-    BC_REQUIRE_EQUAL(response.at("result").as_double(), 1.0);
+    BC_REQUIRE_EQUAL(response.at("result").as_double(), 65535.0 / 1048575.0 / 256.0);
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__verifymessage__compressed_vector__true)
 {
-    const wallet::payment_address address(base16_array(
-        "002688cc350a5333a87fa622eacec626c3d1c0ebf9f3793de3885fa254d7e393"));
-    const auto signature = encode_base64(base16_chunk(
-        "20c0ae26619db18abd1e8a84d005bafd336512eda7207cf7f4f6c36c9614ed6bc"
-        "f531a954929ddc0a86578f4d28a26e19b676c890a49881d6f25e393befd6d1682"));
+    const wallet::payment_address address{ "Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR" };
+    const auto signature = "IFT2hyUvmuhi3lksx+3UDWE+yXNQoXnRJlKSPwlk9ZmcMZIMLerY5/F+RyOX8K0zMfJvcQ4cJQFdqmySfQfRI+U=";
     const auto params = "[\"" + address.encoded() + "\", \"" + signature +
         "\", \"Compressed\"]";
     const auto response = rpc("verifymessage", params);
@@ -2156,8 +2153,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__verifymessage__invalid_address__error)
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__verifymessage__malformed_signature__error)
 {
-    const wallet::payment_address address(base16_array(
-        "002688cc350a5333a87fa622eacec626c3d1c0ebf9f3793de3885fa254d7e393"));
+    const wallet::payment_address address{ "Ffqz14cyvZYJavD76t6oHNDJnGiWcZMVxR" };
     const auto params = "[\"" + address.encoded() + "\", \"@@@\", \"m\"]";
     const auto response = rpc("verifymessage", params);
     BC_REQUIRE(has_error(response));
@@ -2238,7 +2234,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblockstats__block1_by_height__coinbase_only)
     BC_REQUIRE_EQUAL(result.at("ins").as_int64(), 0);
     BC_REQUIRE_EQUAL(result.at("outs").as_int64(), 1);
     BC_REQUIRE_EQUAL(result.at("totalfee").as_int64(), 0);
-    BC_REQUIRE_EQUAL(result.at("subsidy").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(result.at("subsidy").as_int64(), 51200000000);
     BC_REQUIRE_EQUAL(result.at("utxo_increase").as_int64(), 1);
     BC_REQUIRE_EQUAL(result.at("feerate_percentiles").as_array().size(), 5u);
 }
@@ -2250,7 +2246,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblockstats__by_hash_selected__subset)
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(result.as_object().size(), 2u);
     BC_REQUIRE_EQUAL(result.at("height").as_int64(), 1);
-    BC_REQUIRE_EQUAL(result.at("subsidy").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(result.at("subsidy").as_int64(), 51200000000);
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getblockstats__unknown_stat__error)
@@ -2460,7 +2456,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__verifytxoutproof__wrong_merkle_root__empty)
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
     const auto proof = rpc("gettxoutproof", "[[\"" + txid + "\"], \"" + block1 + "\"]");
     auto tampered = as_text(proof.at("result"));
-    BC_REQUIRE_EQUAL(tampered.substr(72, 2), "98");
+    BC_REQUIRE_EQUAL(tampered.substr(72, 2), "1e");
 
     tampered.replace(72, 2, "00");
     const auto verified = rpc("verifytxoutproof", "[\"" + tampered + "\"]");
@@ -3089,13 +3085,13 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__gettxoutsetinfo__default__genesis_unspendable)
     const auto response = rpc("gettxoutsetinfo");
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(result.at("total_amount").as_double(), 450.0);
-    BC_REQUIRE_EQUAL(result.at("total_unspendable_amount").as_double(), 50.0);
+    BC_REQUIRE_EQUAL(result.at("total_unspendable_amount").as_double(), 4670.0);
 
     const auto& info = result.at("block_info");
     BC_REQUIRE_EQUAL(info.at("coinbase").as_double(), 50.0);
     BC_REQUIRE_EQUAL(info.at("prevout_spent").as_double(), 0.0);
     BC_REQUIRE_EQUAL(info.at("new_outputs_ex_coinbase").as_double(), 0.0);
-    BC_REQUIRE_EQUAL(info.at("unspendable").as_double(), 0.0);
+    BC_REQUIRE_EQUAL(info.at("unspendable").as_double(), 462.0);
     BC_REQUIRE_EQUAL(info.at("unspendables").at("scripts").as_double(), 0.0);
 }
 
@@ -3345,9 +3341,9 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__help__unknown__reported)
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getdescriptorinfo__wpkh__expected)
 {
-    const auto response = rpc("getdescriptorinfo", "[\"wpkh([d34db33f/84h/0h/0h]xpub6DJ2dNUysrn5Vt36jH2KLBT2i1auw1tTSSomg8PhqNiUtx8QX2SvC9nrHu81fT41fvDUnhMjEzQgXnQjKEu3oaqMSzhSrHMxyyoEAmUHQbY/0/*)\"]");
+    const auto response = rpc("getdescriptorinfo", "[\"wpkh([d34db33f/84h/0h/0h]xpub6DJ2dNUysrn5Vt36jH2KLBT2i1auw1tTSSomg8PhqNiUtx8QX2SvC9nrHu81fT41fvDUnhMjEzQgXnQjKEu3oaqMSzhSrHMxyyoEAn4dpau/0/*)\"]");
     const auto& result = response.at("result");
-    BC_REQUIRE_EQUAL(as_text(result.at("checksum")), "cjjspncu");
+    BC_REQUIRE_EQUAL(as_text(result.at("checksum")), "vqwks68e");
     BC_REQUIRE(result.at("isrange").as_bool());
     BC_REQUIRE(result.at("issolvable").as_bool());
     BC_REQUIRE(!result.at("hasprivatekeys").as_bool());
@@ -3360,23 +3356,23 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__tr_bip386__expected)
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(result.as_array().size(), 1u);
     const auto address = as_text(result.at(0));
-    BC_REQUIRE(address.starts_with("bc1p"));
+    BC_REQUIRE(address.starts_with("grs1p"));
     const auto validated = rpc("validateaddress", "[\"" + address + "\"]");
     BC_REQUIRE_EQUAL(as_text(validated.at("result").at("scriptPubKey")), "512077aab6e066f8a7419c5ab714c12c67d25007ed55a43cadcacb4d7a970a093f11");
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__ranged_without_range__invalid)
 {
-    const auto response = rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXvgGDnw/1/*)\"]");
+    const auto response = rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXrfjhwj/1/*)\"]");
     REQUIRE_NO_THROW_TRUE(response.as_object().contains("error"));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__range_pair__two_addresses)
 {
-    const auto response = rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXvgGDnw/1/*)\", [3, 4]]");
+    const auto response = rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXrfjhwj/1/*)\", [3, 4]]");
     const auto& result = response.at("result");
     BC_REQUIRE_EQUAL(result.as_array().size(), 2u);
-    BC_REQUIRE(as_text(result.at(0)).starts_with("1"));
+    BC_REQUIRE(as_text(result.at(0)).starts_with("F"));
 }
 
 // network group
@@ -3541,12 +3537,12 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__waitfornewblock__short_timeout__times_out_with_t
 
 // psbt (vectors from bip174)
 
-#define PSBT_UPDATER "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHAQQiACCMI1MXN0O1ld+0oHtyuo5C43l9p06H/n2ddJfjsgKJAwEFR1IhAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcIQI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc1KuIgYCOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnMQ2QxqTwAAAIAAAACAAwAAgCIGAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcENkMak8AAACAAAAAgAIAAIAAIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
-#define PSBT_SIGNER_A "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU210gwRQIhAPYQOLMI3B2oZaNIUnRvAVdyk0IIxtJEVDk82ZvfIhd3AiAFbmdaZ1ptCgK4WxTl4pB02KJam1dgvqKBb2YZEKAG6gEBAwQBAAAAAQRHUiEClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8hAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXUq4iBgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfxDZDGpPAAAAgAAAAIAAAACAIgYC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtcQ2QxqTwAAAIAAAACAAQAAgAABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohyICAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zRzBEAiBl9FulmYtZon/+GnvtAWrx8fkNVLOqj3RQql9WolEDvQIgf3JHA60e25ZoCyhLVtT/y4j3+3Weq74IqjDym4UTg9IBAQMEAQAAAAEEIgAgjCNTFzdDtZXftKB7crqOQuN5fadOh/59nXSX47ICiQMBBUdSIQMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3CECOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnNSriIGAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zENkMak8AAACAAAAAgAMAAIAiBgMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3BDZDGpPAAAAgAAAAIACAACAACICA6mkw39ZltOqJdusa1cK8GUDlEkpQkYLNUdT7Z7spYdxENkMak8AAACAAAAAgAQAAIAAIgICf2OZdX0u/1WhNq0CxoSxg4tlVuXxtrNCgqlLa1AFEJYQ2QxqTwAAAIAAAACABQAAgAA="
-#define PSBT_SIGNER_B "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgf0cwRAIgdAGK1BgAl7hzMjwAFXILNoTMgSOJEEjn282bVa1nnJkCIHPTabdA4+tT3O+jOCPIBwUUylWn3ZVE8VfBZ5EyYRGMASICAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAQEDBAEAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHIgIDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtxHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwEiAgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc0cwRAIgZfRbpZmLWaJ//hp77QFq8fH5DVSzqo90UKpfVqJRA70CIH9yRwOtHtuWaAsoS1bU/8uI9/t1nqu+CKow8puFE4PSAQEDBAEAAAABBCIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQVHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4iBgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8OcxDZDGpPAAAAgAAAAIADAACAIgYDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwQ2QxqTwAAAIAAAACAAgAAgAAiAgOppMN/WZbTqiXbrGtXCvBlA5RJKUJGCzVHU+2e7KWHcRDZDGpPAAAAgAAAAIAEAACAACICAn9jmXV9Lv9VoTatAsaEsYOLZVbl8bazQoKpS2tQBRCWENkMak8AAACAAAAAgAUAAIAA"
-#define PSBT_COMBINED "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgf0cwRAIgdAGK1BgAl7hzMjwAFXILNoTMgSOJEEjn282bVa1nnJkCIHPTabdA4+tT3O+jOCPIBwUUylWn3ZVE8VfBZ5EyYRGMASICAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAQEDBAEAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHIgIDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtxHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwEiAgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc0cwRAIgZfRbpZmLWaJ//hp77QFq8fH5DVSzqo90UKpfVqJRA70CIH9yRwOtHtuWaAsoS1bU/8uI9/t1nqu+CKow8puFE4PSAQEDBAEAAAABBCIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQVHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4iBgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8OcxDZDGpPAAAAgAAAAIADAACAIgYDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwQ2QxqTwAAAIAAAACAAgAAgAAiAgOppMN/WZbTqiXbrGtXCvBlA5RJKUJGCzVHU+2e7KWHcRDZDGpPAAAAgAAAAIAEAACAACICAn9jmXV9Lv9VoTatAsaEsYOLZVbl8bazQoKpS2tQBRCWENkMak8AAACAAAAAgAUAAIAA"
-#define PSBT_FINALIZED "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAABB9oARzBEAiB0AYrUGACXuHMyPAAVcgs2hMyBI4kQSOfbzZtVrWecmQIgc9Npt0Dj61Pc76M4I8gHBRTKVafdlUTxV8FnkTJhEYwBSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAUdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSrgABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohwEHIyIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQjaBABHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwFHMEQCIGX0W6WZi1mif/4ae+0BavHx+Q1Us6qPdFCqX1aiUQO9AiB/ckcDrR7blmgLKEtW1P/LiPf7dZ6rvgiqMPKbhROD0gFHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4AIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
-#define PSBT_EXTRACTED_TX "0200000000010258e87a21b56daf0c23be8e7070456c336f7cbaa5c8757924f545887bb2abdd7500000000da00473044022074018ad4180097b873323c0015720b3684cc8123891048e7dbcd9b55ad679c99022073d369b740e3eb53dcefa33823c8070514ca55a7dd9544f157c167913261118c01483045022100f61038b308dc1da865a34852746f015772934208c6d24454393cd99bdf2217770220056e675a675a6d0a02b85b14e5e29074d8a25a9b5760bea2816f661910a006ea01475221029583bf39ae0a609747ad199addd634fa6108559d6c5cd39b4c2183f1ab96e07f2102dab61ff49a14db6a7d02b0cd1fbb78fc4b18312b5b4e54dae4dba2fbfef536d752aeffffffff838d0427d0ec650a68aa46bb0b098aea4422c071b2ca78352a077959d07cea1d01000000232200208c2353173743b595dfb4a07b72ba8e42e3797da74e87fe7d9d7497e3b2028903ffffffff0270aaf00800000000160014d85c2b71d0060b09c9886aeb815e50991dda124d00e1f5050000000016001400aea9a2e5f0f876a588df5546e8742d1d87008f000400473044022062eb7a556107a7c73f45ac4ab5a1dddf6f7075fb1275969a7f383efff784bcb202200c05dbb7470dbf2f08557dd356c7325c1ed30913e996cd3840945db12228da5f01473044022065f45ba5998b59a27ffe1a7bed016af1f1f90d54b3aa8f7450aa5f56a25103bd02207f724703ad1edb96680b284b56d4ffcb88f7fb759eabbe08aa30f29b851383d20147522103089dc10c7ac6db54f91329af617333db388cead0c231f723379d1b99030b02dc21023add904f3d6dcf59ddb906b0dee23529b7ffb9ed50e5e86151926860221f0e7352ae00000000"
+#define PSBT_UPDATER "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHAQQiACCMI1MXN0O1ld+0oHtyuo5C43l9p06H/n2ddJfjsgKJAwEFR1IhAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcIQI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc1KuIgYCOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnMQ2QxqTwAAAIAAAACAAwAAgCIGAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcENkMak8AAACAAAAAgAIAAIAAIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
+#define PSBT_SIGNER_A "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU210gwRQIhAPYQOLMI3B2oZaNIUnRvAVdyk0IIxtJEVDk82ZvfIhd3AiAFbmdaZ1ptCgK4WxTl4pB02KJam1dgvqKBb2YZEKAG6gEBAwQBAAAAAQRHUiEClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8hAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXUq4iBgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfxDZDGpPAAAAgAAAAIAAAACAIgYC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtcQ2QxqTwAAAIAAAACAAQAAgAABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohyICAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zRzBEAiBl9FulmYtZon/+GnvtAWrx8fkNVLOqj3RQql9WolEDvQIgf3JHA60e25ZoCyhLVtT/y4j3+3Weq74IqjDym4UTg9IBAQMEAQAAAAEEIgAgjCNTFzdDtZXftKB7crqOQuN5fadOh/59nXSX47ICiQMBBUdSIQMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3CECOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnNSriIGAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zENkMak8AAACAAAAAgAMAAIAiBgMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3BDZDGpPAAAAgAAAAIACAACAACICA6mkw39ZltOqJdusa1cK8GUDlEkpQkYLNUdT7Z7spYdxENkMak8AAACAAAAAgAQAAIAAIgICf2OZdX0u/1WhNq0CxoSxg4tlVuXxtrNCgqlLa1AFEJYQ2QxqTwAAAIAAAACABQAAgAA="
+#define PSBT_SIGNER_B "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgf0cwRAIgdAGK1BgAl7hzMjwAFXILNoTMgSOJEEjn282bVa1nnJkCIHPTabdA4+tT3O+jOCPIBwUUylWn3ZVE8VfBZ5EyYRGMASICAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAQEDBAEAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHIgIDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtxHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwEiAgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc0cwRAIgZfRbpZmLWaJ//hp77QFq8fH5DVSzqo90UKpfVqJRA70CIH9yRwOtHtuWaAsoS1bU/8uI9/t1nqu+CKow8puFE4PSAQEDBAEAAAABBCIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQVHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4iBgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8OcxDZDGpPAAAAgAAAAIADAACAIgYDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwQ2QxqTwAAAIAAAACAAgAAgAAiAgOppMN/WZbTqiXbrGtXCvBlA5RJKUJGCzVHU+2e7KWHcRDZDGpPAAAAgAAAAIAEAACAACICAn9jmXV9Lv9VoTatAsaEsYOLZVbl8bazQoKpS2tQBRCWENkMak8AAACAAAAAgAUAAIAA"
+#define PSBT_COMBINED "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAAiAgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgf0cwRAIgdAGK1BgAl7hzMjwAFXILNoTMgSOJEEjn282bVa1nnJkCIHPTabdA4+tT3O+jOCPIBwUUylWn3ZVE8VfBZ5EyYRGMASICAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAQEDBAEAAAABBEdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSriIGApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/ENkMak8AAACAAAAAgAAAAIAiBgLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU21xDZDGpPAAAAgAAAAIABAACAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHIgIDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtxHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwEiAgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc0cwRAIgZfRbpZmLWaJ//hp77QFq8fH5DVSzqo90UKpfVqJRA70CIH9yRwOtHtuWaAsoS1bU/8uI9/t1nqu+CKow8puFE4PSAQEDBAEAAAABBCIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQVHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4iBgI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8OcxDZDGpPAAAAgAAAAIADAACAIgYDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwQ2QxqTwAAAIAAAACAAgAAgAAiAgOppMN/WZbTqiXbrGtXCvBlA5RJKUJGCzVHU+2e7KWHcRDZDGpPAAAAgAAAAIAEAACAACICAn9jmXV9Lv9VoTatAsaEsYOLZVbl8bazQoKpS2tQBRCWENkMak8AAACAAAAAgAUAAIAA"
+#define PSBT_FINALIZED "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEAuwIAAAABqtc5MQGL0l+ErkALaISL4J23BurCrBgpi6vucatlb4sAAAAASEcwRAIgWPb8fGoz4bMVSNSByCbAFb0wE1qtQs1neQ2rZtKtJDsCIEoc7SYExnNbY5PltBaR3XiwDwxZQvufdRhW+qk4FX26Af7///8CgPD6AgAAAAAXqRQPuUY0IWlrgsgzryQceMF9295JNIfQ8gonAQAAABepFCnKdPigj4GZlCgYXJe12FLkBj9hh2UAAAABB9oARzBEAiB0AYrUGACXuHMyPAAVcgs2hMyBI4kQSOfbzZtVrWecmQIgc9Npt0Dj61Pc76M4I8gHBRTKVafdlUTxV8FnkTJhEYwBSDBFAiEA9hA4swjcHahlo0hSdG8BV3KTQgjG0kRUOTzZm98iF3cCIAVuZ1pnWm0KArhbFOXikHTYolqbV2C+ooFvZhkQoAbqAUdSIQKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfyEC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtdSrgABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohwEHIyIAIIwjUxc3Q7WV37Sge3K6jkLjeX2nTof+fZ10l+OyAokDAQjaBABHMEQCIGLrelVhB6fHP0WsSrWh3d9vcHX7EnWWmn84Pv/3hLyyAiAMBdu3Rw2/LwhVfdNWxzJcHtMJE+mWzThAlF2xIijaXwFHMEQCIGX0W6WZi1mif/4ae+0BavHx+Q1Us6qPdFCqX1aiUQO9AiB/ckcDrR7blmgLKEtW1P/LiPf7dZ6rvgiqMPKbhROD0gFHUiEDCJ3BDHrG21T5EymvYXMz2ziM6tDCMfcjN50bmQMLAtwhAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zUq4AIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
+#define PSBT_EXTRACTED_TX "02000000000102c919557c2d0139ee6bda8297cd88736bcfb2b2ed547529c3db0a1c5f74a3743700000000da00473044022074018ad4180097b873323c0015720b3684cc8123891048e7dbcd9b55ad679c99022073d369b740e3eb53dcefa33823c8070514ca55a7dd9544f157c167913261118c01483045022100f61038b308dc1da865a34852746f015772934208c6d24454393cd99bdf2217770220056e675a675a6d0a02b85b14e5e29074d8a25a9b5760bea2816f661910a006ea01475221029583bf39ae0a609747ad199addd634fa6108559d6c5cd39b4c2183f1ab96e07f2102dab61ff49a14db6a7d02b0cd1fbb78fc4b18312b5b4e54dae4dba2fbfef536d752aeffffffff838d0427d0ec650a68aa46bb0b098aea4422c071b2ca78352a077959d07cea1d01000000232200208c2353173743b595dfb4a07b72ba8e42e3797da74e87fe7d9d7497e3b2028903ffffffff0270aaf00800000000160014d85c2b71d0060b09c9886aeb815e50991dda124d00e1f5050000000016001400aea9a2e5f0f876a588df5546e8742d1d87008f000400473044022062eb7a556107a7c73f45ac4ab5a1dddf6f7075fb1275969a7f383efff784bcb202200c05dbb7470dbf2f08557dd356c7325c1ed30913e996cd3840945db12228da5f01473044022065f45ba5998b59a27ffe1a7bed016af1f1f90d54b3aa8f7450aa5f56a25103bd02207f724703ad1edb96680b284b56d4ffcb88f7fb759eabbe08aa30f29b851383d20147522103089dc10c7ac6db54f91329af617333db388cead0c231f723379d1b99030b02dc21023add904f3d6dcf59ddb906b0dee23529b7ffb9ed50e5e86151926860221f0e7352ae00000000"
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__createrawtransaction__data_output__op_return)
 {
@@ -3655,7 +3651,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__joinpsbts__single__invalid)
 BC_AUTO_TEST_CASE(bitcoind_rpc__converttopsbt__created_raw__psbt)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("converttopsbt", "[\"" + as_text(created.at("result")) + "\"]");
     const auto decoded = rpc("decodepsbt", "[\"" + as_text(response.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(decoded.at("result").at("inputs").as_array().size(), 1u);
@@ -3786,7 +3782,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__utxoupdatepsbt__matching_input_descriptor__deriv
     const auto& point = coinbase.outputs_ptr()->front()->script().ops().front().data();
     const auto txid = encode_hash(coinbase.hash(false));
 
-    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto request = "[\"" + as_text(created.at("result")) + "\", [\"pk(" + encode_base16(point) + ")\"]]";
     const auto response = rpc("utxoupdatepsbt", request);
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
@@ -3816,7 +3812,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__utxoupdatepsbt__matching_output_descriptor__witn
 
     // A wsh output paying 1-of-1 multisig, matched by its descriptor.
     const script multisig{ script::to_pay_multisig_pattern(1, ec_compresseds{ point }) };
-    const auto address = witness_address{ multisig, "bc" }.encoded();
+    const auto address = witness_address{ multisig, "grs" }.encoded();
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
 
     const auto created = rpc("createpsbt", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"" + address + "\": 0.001}]");
@@ -3870,7 +3866,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__utxoupdatepsbt__matching_output_script_hash_desc
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__utxoupdatepsbt__unknown_prevout__round_trips)
 {
-    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + encode_hash(one_hash) + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + encode_hash(one_hash) + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("utxoupdatepsbt", "[\"" + as_text(created.at("result")) + "\"]");
     BC_REQUIRE_EQUAL(as_text(response.at("result")), as_text(created.at("result")));
 }
@@ -3897,7 +3893,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__utxoupdatepsbt__witness_prevout__witness_utxo)
     BC_REQUIRE(query_.push_confirmed(query_.to_header(block10.hash()), true));
 
     const auto txid = encode_hash(block10.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createpsbt", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto request = "[\"" + as_text(created.at("result")) + "\", [\"wpkh(" + encode_base16(key) + ")\"]]";
     const auto response = rpc("utxoupdatepsbt", request);
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
@@ -4140,14 +4136,14 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decodepsbt__global_xpubs__expected)
     const auto response = rpc("decodepsbt", "[\"" PSBT_GLOBAL_XPUBS "\"]");
     const auto& xpubs = response.at("result").at("global_xpubs");
     BC_REQUIRE_EQUAL(xpubs.as_array().size(), 2u);
-    BC_REQUIRE_EQUAL(as_text(xpubs.at(0).at("xpub")), "tpubDBkJeJo2X94Yq3RVz65DoUgyLUkaDrkfyrn2VcgyCRSKCRonvKvCF2FpYDGJWDkdRHBajXJGpc63GnumUt63ySvqCu2XaTRGVTKMYGuFk9H");
+    BC_REQUIRE_EQUAL(as_text(xpubs.at(0).at("xpub")), "tpubDBkJeJo2X94Yq3RVz65DoUgyLUkaDrkfyrn2VcgyCRSKCRonvKvCF2FpYDGJWDkdRHBajXJGpc63GnumUt63ySvqCu2XaTRGVTKMYF99Mm3");
     BC_REQUIRE_EQUAL(as_text(xpubs.at(0).at("master_fingerprint")), "d90c6a4f");
-    BC_REQUIRE_EQUAL(as_text(xpubs.at(1).at("xpub")), "tpubDBkJeJo2X94YsvtBEU1eKoibEWiNv51nW5iHhs6VZp59jsE6nen8KZMFyGHuGbCvqjRqirgeMcfpVBkttpUUT6brm4duzSGoZeTbhqCNUu6");
+    BC_REQUIRE_EQUAL(as_text(xpubs.at(1).at("xpub")), "tpubDBkJeJo2X94YsvtBEU1eKoibEWiNv51nW5iHhs6VZp59jsE6nen8KZMFyGHuGbCvqjRqirgeMcfpVBkttpUUT6brm4duzSGoZeTbhvcUenR");
     BC_REQUIRE_EQUAL(as_text(xpubs.at(1).at("master_fingerprint")), "d90c6a4f");
 }
 
 // The bip174 updater vector with an unknown global key (0x0a) of value 0x01.
-#define PSBT_UNKNOWN_GLOBAL "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAQoBAQABALsCAAAAAarXOTEBi9JfhK5AC2iEi+CdtwbqwqwYKYur7nGrZW+LAAAAAEhHMEQCIFj2/HxqM+GzFUjUgcgmwBW9MBNarULNZ3kNq2bSrSQ7AiBKHO0mBMZzW2OT5bQWkd14sA8MWUL7n3UYVvqpOBV9ugH+////AoDw+gIAAAAAF6kUD7lGNCFpa4LIM68kHHjBfdveSTSH0PIKJwEAAAAXqRQpynT4oI+BmZQoGFyXtdhS5AY/YYdlAAAAAQRHUiEClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8hAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXUq4iBgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfxDZDGpPAAAAgAAAAIAAAACAIgYC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtcQ2QxqTwAAAIAAAACAAQAAgAABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohwEEIgAgjCNTFzdDtZXftKB7crqOQuN5fadOh/59nXSX47ICiQMBBUdSIQMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3CECOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnNSriIGAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zENkMak8AAACAAAAAgAMAAIAiBgMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3BDZDGpPAAAAgAAAAIACAACAACICA6mkw39ZltOqJdusa1cK8GUDlEkpQkYLNUdT7Z7spYdxENkMak8AAACAAAAAgAQAAIAAIgICf2OZdX0u/1WhNq0CxoSxg4tlVuXxtrNCgqlLa1AFEJYQ2QxqTwAAAIAAAACABQAAgAA="
+#define PSBT_UNKNOWN_GLOBAL "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAQoBAQABALsCAAAAAarXOTEBi9JfhK5AC2iEi+CdtwbqwqwYKYur7nGrZW+LAAAAAEhHMEQCIFj2/HxqM+GzFUjUgcgmwBW9MBNarULNZ3kNq2bSrSQ7AiBKHO0mBMZzW2OT5bQWkd14sA8MWUL7n3UYVvqpOBV9ugH+////AoDw+gIAAAAAF6kUD7lGNCFpa4LIM68kHHjBfdveSTSH0PIKJwEAAAAXqRQpynT4oI+BmZQoGFyXtdhS5AY/YYdlAAAAAQRHUiEClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8hAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXUq4iBgKVg785rgpgl0etGZrd1jT6YQhVnWxc05tMIYPxq5bgfxDZDGpPAAAAgAAAAIAAAACAIgYC2rYf9JoU22p9ArDNH7t4/EsYMStbTlTa5Nui+/71NtcQ2QxqTwAAAIAAAACAAQAAgAABASAAwusLAAAAABepFLf1+vQOPUClpFmx2zU18rcvqSHohwEEIgAgjCNTFzdDtZXftKB7crqOQuN5fadOh/59nXSX47ICiQMBBUdSIQMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3CECOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnNSriIGAjrdkE89bc9Z3bkGsN7iNSm3/7ntUOXoYVGSaGAiHw5zENkMak8AAACAAAAAgAMAAIAiBgMIncEMesbbVPkTKa9hczPbOIzq0MIx9yM3nRuZAwsC3BDZDGpPAAAAgAAAAIACAACAACICA6mkw39ZltOqJdusa1cK8GUDlEkpQkYLNUdT7Z7spYdxENkMak8AAACAAAAAgAQAAIAAIgICf2OZdX0u/1WhNq0CxoSxg4tlVuXxtrNCgqlLa1AFEJYQ2QxqTwAAAIAAAACABQAAgAA="
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__decodepsbt__unknown_global__unknown)
 {
@@ -4160,7 +4156,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__decodepsbt__unknown_global__unknown)
 // bip174 updater vector with sighash types (0x82, 0x03),
 // output 0 redeem and witness scripts (OP_1), and unknown key (0x3f)
 // of value 0x01 in input 0 and output 0.
-#define PSBT_ANNOTATED "cHNidP8BAJoCAAAAAljoeiG1ba8MI76OcHBFbDNvfLqlyHV5JPVFiHuyq911AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEDBIIAAAABPwEBAQC7AgAAAAGq1zkxAYvSX4SuQAtohIvgnbcG6sKsGCmLq+5xq2VviwAAAABIRzBEAiBY9vx8ajPhsxVI1IHIJsAVvTATWq1CzWd5Datm0q0kOwIgShztJgTGc1tjk+W0FpHdeLAPDFlC+591GFb6qTgVfboB/v///wKA8PoCAAAAABepFA+5RjQhaWuCyDOvJBx4wX3b3kk0h9DyCicBAAAAF6kUKcp0+KCPgZmUKBhcl7XYUuQGP2GHZQAAAAEER1IhApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/IQLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU211KuIgYClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8Q2QxqTwAAAIAAAACAAAAAgCIGAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXENkMak8AAACAAAAAgAEAAIAAAQMEAwAAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHAQQiACCMI1MXN0O1ld+0oHtyuo5C43l9p06H/n2ddJfjsgKJAwEFR1IhAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcIQI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc1KuIgYCOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnMQ2QxqTwAAAIAAAACAAwAAgCIGAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcENkMak8AAACAAAAAgAIAAIAAAQABUQEBAVEBPwEBIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
+#define PSBT_ANNOTATED "cHNidP8BAJoCAAAAAskZVXwtATnua9qCl82Ic2vPsrLtVHUpw9sKHF90o3Q3AAAAAAD/////g40EJ9DsZQpoqka7CwmK6kQiwHGyyng1Kgd5WdB86h0BAAAAAP////8CcKrwCAAAAAAWABTYXCtx0AYLCcmIauuBXlCZHdoSTQDh9QUAAAAAFgAUAK6pouXw+HaliN9VRuh0LR2HAI8AAAAAAAEDBIIAAAABPwEBAQC7AgAAAAGq1zkxAYvSX4SuQAtohIvgnbcG6sKsGCmLq+5xq2VviwAAAABIRzBEAiBY9vx8ajPhsxVI1IHIJsAVvTATWq1CzWd5Datm0q0kOwIgShztJgTGc1tjk+W0FpHdeLAPDFlC+591GFb6qTgVfboB/v///wKA8PoCAAAAABepFA+5RjQhaWuCyDOvJBx4wX3b3kk0h9DyCicBAAAAF6kUKcp0+KCPgZmUKBhcl7XYUuQGP2GHZQAAAAEER1IhApWDvzmuCmCXR60Zmt3WNPphCFWdbFzTm0whg/GrluB/IQLath/0mhTban0CsM0fu3j8SxgxK1tOVNrk26L7/vU211KuIgYClYO/Oa4KYJdHrRma3dY0+mEIVZ1sXNObTCGD8auW4H8Q2QxqTwAAAIAAAACAAAAAgCIGAtq2H/SaFNtqfQKwzR+7ePxLGDErW05U2uTbovv+9TbXENkMak8AAACAAAAAgAEAAIAAAQMEAwAAAAEBIADC6wsAAAAAF6kUt/X69A49QKWkWbHbNTXyty+pIeiHAQQiACCMI1MXN0O1ld+0oHtyuo5C43l9p06H/n2ddJfjsgKJAwEFR1IhAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcIQI63ZBPPW3PWd25BrDe4jUpt/+57VDl6GFRkmhgIh8Oc1KuIgYCOt2QTz1tz1nduQaw3uI1Kbf/ue1Q5ehhUZJoYCIfDnMQ2QxqTwAAAIAAAACAAwAAgCIGAwidwQx6xttU+RMpr2FzM9s4jOrQwjH3IzedG5kDCwLcENkMak8AAACAAAAAgAIAAIAAAQABUQEBAVEBPwEBIgIDqaTDf1mW06ol26xrVwrwZQOUSSlCRgs1R1Ptnuylh3EQ2QxqTwAAAIAAAACABAAAgAAiAgJ/Y5l1fS7/VaE2rQLGhLGDi2VW5fG2s0KCqUtrUAUQlhDZDGpPAAAAgAAAAIAFAACAAA=="
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__decodepsbt__annotated__expected)
 {
@@ -4229,27 +4225,27 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__no_address__invalid_address)
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__begin_after_end__invalid_parameter)
 {
-    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXvgGDnw/1/*)#8nhtvxel\", [5, 1]]"), -8));
+    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXrfjhwj/1/*)#k9upzcae\", [5, 1]]"), -8));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__range_too_large__invalid_parameter)
 {
-    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXvgGDnw/1/*)#8nhtvxel\", [0, 1000000]]"), -8));
+    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXrfjhwj/1/*)#k9upzcae\", [0, 1000000]]"), -8));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__private_end_hardened__invalid_parameter)
 {
-    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xprv9uHRZZhk6KAJC1avXpDAp4MDc3sQKNxDiPvvkX8Br5ngLNv1TxvUxt4cV1rGL5hj6KCesnDYUhd7oWgT11eZG7XnxHrnYeSvkzY7d2bhkJ7/1/*)\", [2147483648, 2147483648]]"), -8));
+    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xprv9uHRZZhk6KAJC1avXpDAp4MDc3sQKNxDiPvvkX8Br5ngLNv1TxvUxt4cV1rGL5hj6KCesnDYUhd7oWgT11eZG7XnxHrnYeSvkzY7d6YDXX2/1/*)\", [2147483648, 2147483648]]"), -8));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__public_end_hardened__invalid_parameter)
 {
-    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXvgGDnw/1/*)\", [2147483648, 2147483648]]"), -8));
+    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xpub68Gmy5EdvgibQVfPdqkBBCHxA5htiqg55crXYuXoQRKfDBFA1WEjWgP6LHhwBZeNK1VTsfTFUHCdrfp1bgwQ9xv5ski8PX9rL2dZXrfjhwj/1/*)\", [2147483648, 2147483648]]"), -8));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__deriveaddresses__private_end_maximum__invalid_parameter)
 {
-    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xprv9uHRZZhk6KAJC1avXpDAp4MDc3sQKNxDiPvvkX8Br5ngLNv1TxvUxt4cV1rGL5hj6KCesnDYUhd7oWgT11eZG7XnxHrnYeSvkzY7d2bhkJ7/1/*)\", [4294967295, 4294967295]]"), -8));
+    BC_REQUIRE(has_code(rpc("deriveaddresses", "[\"pkh(xprv9uHRZZhk6KAJC1avXpDAp4MDc3sQKNxDiPvvkX8Br5ngLNv1TxvUxt4cV1rGL5hj6KCesnDYUhd7oWgT11eZG7XnxHrnYeSvkzY7d6YDXX2/1/*)\", [4294967295, 4294967295]]"), -8));
 }
 
 // network
@@ -4581,7 +4577,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getchainstates__dangling__internal_error)
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__scantxoutset__dangling__internal_error)
 {
-    BC_REQUIRE(has_code(rpc("scantxoutset", "[\"start\", [\"addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)\"]]"), -32603));
+    BC_REQUIRE(has_code(rpc("scantxoutset", "[\"start\", [\"addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)\"]]"), -32603));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getdeploymentinfo__dangling__internal_error)
@@ -4610,7 +4606,7 @@ BC_FIXTURE_TEST_SUITE(bitcoind_dangling_no_address_tests, bitcoind_dangling_no_a
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__scantxoutset__dangling_no_address__internal_error)
 {
-    BC_REQUIRE(has_code(rpc("scantxoutset", "[\"start\", [\"addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)\"]]"), -32603));
+    BC_REQUIRE(has_code(rpc("scantxoutset", "[\"start\", [\"addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)\"]]"), -32603));
 }
 
 BC_AUTO_TEST_SUITE_END()
@@ -4669,11 +4665,11 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__submitheader__unacceptable_header__error)
     BC_REQUIRE(has_error(rpc("submitheader", "[\"" + header + "\"]")));
 }
 
-// Mainnet block 10 header with the block 9 coinbase.
+// Groestlcoin block 10 header with the block 9 coinbase.
 BC_AUTO_TEST_CASE(bitcoind_rpc__submitblock__mismatched_body__bad_txnmrklroot)
 {
     const auto coinbase = encode_base16(test::block9.transactions_ptr()->front()->to_data(true));
-    const auto response = rpc("submitblock", "[\"010000000508085c47cc849eb80ea905cc7800a3be674ffc57263cf210c59d8d00000000112ba175a1e04b14ba9e7ea5f76ab640affeef5ec98173ac9799a852fa39add320cd6649ffff001d1e2de56501" + coinbase + "\"]");
+    const auto response = rpc("submitblock", "[\"0100000083f1a53aa9319be5eba3702e28cc991bdfad06d177605fe63649e1e4bc0d0000db7077cf2d4485e0df9766b3ab23967f043e21a725515b2222ed95c7a6880bb720cd6649ffff0f1ee017150001" + coinbase + "\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     BC_REQUIRE_EQUAL(as_text(response.at("result")), "bad-txnmrklroot");
 }
@@ -4691,7 +4687,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblocktemplate__first__no_rig)
 BC_AUTO_TEST_CASE(bitcoind_rpc__submitblock__mismatched_body__no_rig)
 {
     const auto coinbase = encode_base16(test::block9.transactions_ptr()->front()->to_data(true));
-    const auto response = rpc("submitblock", "[\"010000000508085c47cc849eb80ea905cc7800a3be674ffc57263cf210c59d8d00000000112ba175a1e04b14ba9e7ea5f76ab640affeef5ec98173ac9799a852fa39add320cd6649ffff001d1e2de56501" + coinbase + "\"]");
+    const auto response = rpc("submitblock", "[\"0100000083f1a53aa9319be5eba3702e28cc991bdfad06d177605fe63649e1e4bc0d0000db7077cf2d4485e0df9766b3ab23967f043e21a725515b2222ed95c7a6880bb720cd6649ffff0f1ee017150001" + coinbase + "\"]");
     const auto tally = pool_tally();
     const auto rigs = mining_rigs();
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
@@ -4700,19 +4696,19 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__submitblock__mismatched_body__no_rig)
     BC_REQUIRE(rigs.empty());
 }
 
-// Mainnet block 10 header with an unknown previous block.
+// Groestlcoin block 10 header with an unknown previous block.
 BC_AUTO_TEST_CASE(bitcoind_rpc__submitblock__unknown_parent__prev_blk_not_found)
 {
     const auto coinbase = encode_base16(test::block9.transactions_ptr()->front()->to_data(true));
-    const auto response = rpc("submitblock", "[\"010000000608085c47cc849eb80ea905cc7800a3be674ffc57263cf210c59d8d00000000112ba175a1e04b14ba9e7ea5f76ab640affeef5ec98173ac9799a852fa39add320cd6649ffff001d1e2de56501" + coinbase + "\"]");
+    const auto response = rpc("submitblock", "[\"0100000084f1a53aa9319be5eba3702e28cc991bdfad06d177605fe63649e1e4bc0d0000db7077cf2d4485e0df9766b3ab23967f043e21a725515b2222ed95c7a6880bb720cd6649ffff0f1ee017150001" + coinbase + "\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     BC_REQUIRE_EQUAL(as_text(response.at("result")), "prev-blk-not-found");
 }
 
-// Mainnet block 10 header (000000002c05cc2e78923c34df87fd108b22221ac6076c18f3ade378a4d915e9).
+// Groestlcoin block 10 header.
 BC_AUTO_TEST_CASE(bitcoind_rpc__submitheader__mainnet_block10__null)
 {
-    const auto response = rpc("submitheader", "[\"010000000508085c47cc849eb80ea905cc7800a3be674ffc57263cf210c59d8d00000000112ba175a1e04b14ba9e7ea5f76ab640affeef5ec98173ac9799a852fa39add320cd6649ffff001d1e2de565\"]");
+    const auto response = rpc("submitheader", "[\"0100000083f1a53aa9319be5eba3702e28cc991bdfad06d177605fe63649e1e4bc0d0000db7077cf2d4485e0df9766b3ab23967f043e21a725515b2222ed95c7a6880bb720cd6649ffff0f1ee0171500\"]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     BC_REQUIRE(response.at("result").is_null());
 }
@@ -4749,7 +4745,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__testmempoolaccept__confirmed_spent__missing_inpu
 BC_AUTO_TEST_CASE(bitcoind_rpc__testmempoolaccept__unsigned__not_allowed_with_reason)
 {
     const auto txid = encode_hash(test::block1.transactions_ptr()->front()->hash(false));
-    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\": 0.001}]");
+    const auto created = rpc("createrawtransaction", "[[{\"txid\":\"" + txid + "\",\"vout\":0}], {\"FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR\": 0.001}]");
     const auto response = rpc("testmempoolaccept", "[[\"" + as_text(created.at("result")) + "\"]]");
     BC_REQUIRE_MESSAGE(response.is_object() && response.as_object().contains("result"), serialize(response));
     REQUIRE_NO_THROW_TRUE(response.at("result").is_array());
@@ -4869,7 +4865,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblocktemplate__empty_pool__next_block_without
     BC_REQUIRE(result.at("transactions").as_array().empty());
     BC_REQUIRE_EQUAL(as_text(result.at("previousblockhash")), as_text(best.at("result")));
     BC_REQUIRE_EQUAL(result.at("height").as_int64(), add1(count.at("result").as_int64()));
-    BC_REQUIRE_EQUAL(result.at("coinbasevalue").as_int64(), 5'000'000'000);
+    BC_REQUIRE_EQUAL(result.at("coinbasevalue").as_int64(), 51'200'000'000);
     BC_REQUIRE_EQUAL(as_text(result.at("noncerange")), "00000000ffffffff");
     BC_REQUIRE_EQUAL(result.at("mutable").as_array().size(), 3u);
     BC_REQUIRE_EQUAL(result.at("vbrequired").as_int64(), 0);
@@ -4909,7 +4905,7 @@ BC_AUTO_TEST_CASE(bitcoind_rpc__getblocktemplate__broadcast__transaction_with_fe
     BC_REQUIRE_EQUAL(txs.front().at("fee").as_int64(), 10);
     BC_REQUIRE_EQUAL(txs.front().at("weight").as_int64(), to_signed(test::tx1c.weight()));
     BC_REQUIRE(txs.front().at("depends").as_array().empty());
-    BC_REQUIRE_EQUAL(result.at("coinbasevalue").as_int64(), 5'000'000'010);
+    BC_REQUIRE_EQUAL(result.at("coinbasevalue").as_int64(), 51'200'000'010);
 }
 
 BC_AUTO_TEST_CASE(bitcoind_rpc__getmempoolentry__broadcast__expected)

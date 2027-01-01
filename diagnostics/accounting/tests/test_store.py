@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from bs_accounting.proxy import parse
-from bs_accounting.store import CLOSED, OPENED, Event, Store
+from gs_accounting.proxy import parse
+from gs_accounting.store import CLOSED, OPENED, Event, Store
 
 _SCHEMA = Path(__file__).parent.parent / "schema" / "postgresql.sql"
 _NODE = "test"

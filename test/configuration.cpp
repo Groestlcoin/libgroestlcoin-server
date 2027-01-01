@@ -72,16 +72,16 @@ public:
     }
 };
 
-#define SP_SCAN "spscan1qpa55up5q9zn30790dw2pr7dpx0wn2ef9su2vcgn9jje5mwgvrukqyhxfs4kklqm4x58pywtcm2kzqrpxpj6mtt5rzpk2hyzgfhxclnekj2vrpm"
-#define SP_ADDRESS "sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xc9pkqwv"
+#define SP_SCAN "grsspscan1qpa55up5q9zn30790dw2pr7dpx0wn2ef9su2vcgn9jje5mwgvrukqyhxfs4kklqm4x58pywtcm2kzqrpxpj6mtt5rzpk2hyzgfhxclnek7jvcaq"
+#define SP_ADDRESS "grssp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xcyzlle9"
 #define WPKH_KEY "03a34b99f22c790c4e36b2b3c2c35a36db06226e41c692fc82b8b56ac1c540c5bd"
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__donate_address__address_account)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE(!instance.donate("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"));
-    BC_REQUIRE_EQUAL(instance.server.wallet.donate_address.encoded(), "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
-    BC_REQUIRE_EQUAL(instance.server.wallet.donate_account.encoded(), "addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)");
+    BC_REQUIRE(!instance.donate("FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR"));
+    BC_REQUIRE_EQUAL(instance.server.wallet.donate_address.encoded(), "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR");
+    BC_REQUIRE_EQUAL(instance.server.wallet.donate_account.encoded(), "addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)");
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__donate_silent_address__address_no_account)
@@ -104,14 +104,14 @@ BC_AUTO_TEST_CASE(configuration__initialize_wallet__donate_single_key_descriptor
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
     BC_REQUIRE(!instance.donate("wpkh(" WPKH_KEY ")"));
-    BC_REQUIRE_EQUAL(instance.server.wallet.donate_address.encoded(), "bc1qngw83fg8dz0k749cg7k3emc7v98wy0c74dlrkd");
+    BC_REQUIRE_EQUAL(instance.server.wallet.donate_address.encoded(), "grs1qngw83fg8dz0k749cg7k3emc7v98wy0c7gurz0v");
     BC_REQUIRE_EQUAL(instance.server.wallet.donate_account.encoded(), "wpkh(" WPKH_KEY ")");
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__donate_ranged_descriptor__invalid_configuration)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE_EQUAL(instance.donate("wpkh(xpub6DJ2dNUysrn5Vt36jH2KLBT2i1auw1tTSSomg8PhqNiUtx8QX2SvC9nrHu81fT41fvDUnhMjEzQgXnQjKEu3oaqMSzhSrHMxyyoEAmUHQbY/0/*)"), network::error::invalid_configuration);
+    BC_REQUIRE_EQUAL(instance.donate("wpkh(xpub6DJ2dNUysrn5Vt36jH2KLBT2i1auw1tTSSomg8PhqNiUtx8QX2SvC9nrHu81fT41fvDUnhMjEzQgXnQjKEu3oaqMSzhSrHMxyyoEAn4dpau/0/*)"), network::error::invalid_configuration);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__donate_unaddressable_descriptor__invalid_configuration)
@@ -131,15 +131,15 @@ BC_AUTO_TEST_CASE(configuration__initialize_wallet__no_faucet_key__no_faucet)
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_key__key_and_address)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE(!instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"));
+    BC_REQUIRE(!instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sX6ptSt"));
     BC_REQUIRE_EQUAL(instance.server.wallet.faucet_private_key, system::base16_array("0000000000000000000000000000000000000000000000000000000000000001"));
-    BC_REQUIRE_EQUAL(instance.server.wallet.faucet_address.encoded(), "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4");
+    BC_REQUIRE_EQUAL(instance.server.wallet.faucet_address.encoded(), "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5");
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_key_removed__no_faucet)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE(!instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"));
+    BC_REQUIRE(!instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sX6ptSt"));
     BC_REQUIRE(!instance.faucet({}));
     BC_REQUIRE(!instance.server.wallet.faucet_address);
 }
@@ -147,27 +147,27 @@ BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_key_removed__no_fauce
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_uncompressed_key__invalid_configuration)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE_EQUAL(instance.faucet("5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf"), network::error::invalid_configuration);
+    BC_REQUIRE_EQUAL(instance.faucet("5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAmVmAPb"), network::error::invalid_configuration);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_other_network_key__invalid_configuration)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
-    BC_REQUIRE_EQUAL(instance.faucet("cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA"), network::error::invalid_configuration);
+    BC_REQUIRE_EQUAL(instance.faucet("cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcdXxF3p"), network::error::invalid_configuration);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_zero_amount__invalid_configuration)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
     instance.server.wallet.faucet_amount = 0;
-    BC_REQUIRE_EQUAL(instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"), network::error::invalid_configuration);
+    BC_REQUIRE_EQUAL(instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sX6ptSt"), network::error::invalid_configuration);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_negative_fee_rate__invalid_configuration)
 {
     accessor instance(system::chain::selection::mainnet, pages, pages);
     instance.server.wallet.faucet_fee_rate = -1.0;
-    BC_REQUIRE_EQUAL(instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"), network::error::invalid_configuration);
+    BC_REQUIRE_EQUAL(instance.faucet("KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sX6ptSt"), network::error::invalid_configuration);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize_wallet__faucet_zero_amount_without_key__success)

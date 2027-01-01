@@ -1,13 +1,13 @@
-Package: libbitcoin-server
+Package: libgroestlcoin-server
 Version: @VERSION@
 Architecture: @ARCHITECTURE@
 Installed-Size: @INSTALLED_SIZE@
-Maintainer: libbitcoin developers <eric@voskuil.org>
+Maintainer: libgroestlcoin developers <eric@voskuil.org>
 Section: net
 Priority: optional
-Homepage: https://github.com/libbitcoin/libbitcoin-server
-Description:  Libbitcoin Server (bs) is a full bitcoin node and query
-  server. The package contains processor variants of bs, and
+Homepage: https://github.com/Groestlcoin/libgroestlcoin-server
+Description:  Groestlcoin Server (gs) is a full Groestlcoin node and query
+  server. The package contains processor variants of gs, and
   installation links the best variant the procesor suppors
-  as /usr/bin/bs.
+  as /usr/bin/gs.
 

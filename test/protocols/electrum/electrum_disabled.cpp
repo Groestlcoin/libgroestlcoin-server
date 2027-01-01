@@ -22,7 +22,7 @@
 using namespace system;
 static const code not_implemented{ server::error::electrum::method_not_found };
 static const code invalid_argument{ server::error::electrum::bad_request };
-static const std::string bogus_address{ "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn" };
+static const std::string bogus_address{ "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp" };
 static const std::string bogus_scripthash{ "9c2c84a6cf9809e08af19557e28d38257e6fee6981269760637a5f9dfb000b05" };
 static const chain::script bogus{ chain::script::to_pay_key_hash_pattern({ 0x42 }) };
 static const auto bogus_script = encode_base16(bogus.to_data(false));
@@ -37,7 +37,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_address_get_balance__no_address_index__no
     BC_REQUIRE(handshake(electrum::version::v1_0));
 
     constexpr auto request = R"({{"id":901,"method":"blockchain.address.get_balance","params":["{}"]}})" "\n";
-    const auto result = get_error(std::format(request, "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn"));
+    const auto result = get_error(std::format(request, "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp"));
     BC_REQUIRE_EQUAL(result, not_implemented.value());
 }
 
@@ -47,7 +47,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_address_get_history__no_address_index__no
     BC_REQUIRE(handshake(electrum::version::v1_0));
 
     constexpr auto request = R"({{"id":1001,"method":"blockchain.address.get_history","params":["{}"]}})" "\n";
-    const auto result = get_error(std::format(request, "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn"));
+    const auto result = get_error(std::format(request, "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp"));
     BC_REQUIRE_EQUAL(result, not_implemented.value());
 }
 
@@ -57,7 +57,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_address_get_mempool__no_address_index__no
     BC_REQUIRE(handshake(electrum::version::v1_0));
 
     constexpr auto request = R"({{"id":1001,"method":"blockchain.address.get_mempool","params":["{}"]}})" "\n";
-    const auto result = get_error(std::format(request, "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn"));
+    const auto result = get_error(std::format(request, "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp"));
     BC_REQUIRE_EQUAL(result, not_implemented.value());
 }
 
@@ -67,7 +67,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_address_list_unspent__no_address_index__n
     BC_REQUIRE(handshake(electrum::version::v1_0));
 
     constexpr auto request = R"({{"id":1001,"method":"blockchain.address.listunspent","params":["{}"]}})" "\n";
-    const auto result = get_error(std::format(request, "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn"));
+    const auto result = get_error(std::format(request, "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp"));
     BC_REQUIRE_EQUAL(result, not_implemented.value());
 }
 

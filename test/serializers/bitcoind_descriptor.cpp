@@ -32,13 +32,13 @@ BC_AUTO_TEST_CASE(bitcoind_descriptor__infer_descriptor__bare_multisig__multi)
     BC_REQUIRE(system::decode_base16(data, "5121" + compressed_key + "41" + uncompressed_key + "52ae"));
     const system::chain::script script{ data, false };
     const auto body = "multi(1," + compressed_key + "," + uncompressed_key + ")";
-    BC_REQUIRE_EQUAL(server::infer_descriptor(script, 0x00, 0x05, "bc"), body + "#" + system::wallet::descriptor::to_checksum(body));
+    BC_REQUIRE_EQUAL(server::infer_descriptor(script, 0x24, 0x05, "grs"), body + "#" + system::wallet::descriptor::to_checksum(body));
 }
 
 BC_AUTO_TEST_CASE(bitcoind_descriptor__create_multisig__p2sh_segwit__nested_descriptor)
 {
     const network::rpc::array_t keys{ bip67_key1, bip67_key2 };
-    const auto result = server::create_multisig(2, keys, "p2sh-segwit", 0x05, "bc");
+    const auto result = server::create_multisig(2, keys, "p2sh-segwit", 0x05, "grs");
     const auto body = "sh(wsh(multi(2," + bip67_key1 + "," + bip67_key2 + ")))";
     BC_REQUIRE_EQUAL(std::get<network::rpc::string_t>(result.at("redeemScript").value()), bip67_script);
     BC_REQUIRE_EQUAL(std::get<network::rpc::string_t>(result.at("descriptor").value()), body + "#" + system::wallet::descriptor::to_checksum(body));
@@ -49,13 +49,13 @@ BC_AUTO_TEST_CASE(bitcoind_descriptor__create_multisig__p2sh_segwit__nested_desc
 BC_AUTO_TEST_CASE(bitcoind_descriptor__create_multisig__invalid_key__empty)
 {
     const network::rpc::array_t keys{ bip67_key1, std::string{ "nothex" } };
-    BC_REQUIRE(server::create_multisig(1, keys, "legacy", 0x05, "bc").empty());
+    BC_REQUIRE(server::create_multisig(1, keys, "legacy", 0x05, "grs").empty());
 }
 
 BC_AUTO_TEST_CASE(bitcoind_descriptor__create_multisig__legacy_oversized__empty)
 {
     const network::rpc::array_t keys{ uncompressed_key, uncompressed_key, uncompressed_key, uncompressed_key, uncompressed_key, uncompressed_key, uncompressed_key, uncompressed_key };
-    BC_REQUIRE(server::create_multisig(1, keys, "legacy", 0x05, "bc").empty());
+    BC_REQUIRE(server::create_multisig(1, keys, "legacy", 0x05, "grs").empty());
 }
 
 BC_AUTO_TEST_SUITE_END()

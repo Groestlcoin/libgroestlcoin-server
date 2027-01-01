@@ -518,8 +518,8 @@ BC_AUTO_TEST_CASE(native__dispatch__not_found_http_1_0__version_1_0)
 // block
 // ----------------------------------------------------------------------------
 
-static const std::string block1_hash = "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048";
-static const std::string coinbase1_hash = "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098";
+static const std::string block1_hash = "1c4fef7ddc221ac69522cae87f350339c96d27795ee727e377f681aa793604be";
+static const std::string coinbase1_hash = "a66c44a12cd4e5cc7820401ce0edba2003e3e1b203a44a8c68780518450c121e";
 static const chain::transaction& coinbase1() NOEXCEPT
 {
     return *test::block1.transactions_ptr()->front();
@@ -659,7 +659,7 @@ BC_AUTO_TEST_CASE(native__block_header_context__json__expected)
     BC_REQUIRE_EQUAL(object.at("hash").as_string(), block1_hash);
     BC_REQUIRE_EQUAL(object.at("height").as_int64(), 1);
     BC_REQUIRE_EQUAL(object.at("mtp").as_int64(), 1231006505);
-    BC_REQUIRE_EQUAL(object.at("subsidy").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(object.at("subsidy").as_int64(), 51200000000);
 
     const auto& state = object.at("state").as_object();
     BC_REQUIRE_EQUAL(state.at("size").as_int64(), 215);
@@ -748,8 +748,8 @@ BC_AUTO_TEST_CASE(native__block_details__json__expected)
     BC_REQUIRE_EQUAL(object.at("virtual").as_int64(), 215);
     BC_REQUIRE_EQUAL(object.at("value").as_int64(), 0);
     BC_REQUIRE_EQUAL(object.at("fees").as_int64(), 0);
-    BC_REQUIRE_EQUAL(object.at("subsidy").as_int64(), 5000000000);
-    BC_REQUIRE_EQUAL(object.at("reward").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(object.at("subsidy").as_int64(), 51200000000);
+    BC_REQUIRE_EQUAL(object.at("reward").as_int64(), 51200000000);
     BC_REQUIRE_EQUAL(object.at("claim").as_int64(), 5000000000);
 }
 
@@ -833,7 +833,7 @@ BC_AUTO_TEST_CASE(native__block_txs_details__coinbase__expected)
     BC_REQUIRE_EQUAL(object.at("maximal").as_int64(), 134);
     BC_REQUIRE_EQUAL(object.at("weight").as_int64(), 536);
     BC_REQUIRE_EQUAL(object.at("virtual").as_int64(), 134);
-    BC_REQUIRE_EQUAL(object.at("value").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(object.at("value").as_int64(), 51200000000);
     BC_REQUIRE_EQUAL(object.at("spend").as_int64(), 5000000000);
     BC_REQUIRE_EQUAL(object.at("fee").as_int64(), 0);
     BC_REQUIRE_EQUAL(object.at("cluster").as_int64(), 0);
@@ -850,12 +850,12 @@ BC_AUTO_TEST_CASE(native__block_txs_details__hash__expected)
 
 BC_AUTO_TEST_CASE(native__block_txs_details__data__expected)
 {
-    BC_REQUIRE_EQUAL(get_data("/v1/block/confirmed/1/txs/details?format=data"), to_detail(134, 134, 5000000000, 5000000000, 0, 0));
+    BC_REQUIRE_EQUAL(get_data("/v1/block/confirmed/1/txs/details?format=data"), to_detail(134, 134, 51200000000, 5000000000, 0, 0));
 }
 
 BC_AUTO_TEST_CASE(native__block_txs_details__text__expected)
 {
-    BC_REQUIRE_EQUAL(get_text("/v1/block/confirmed/1/txs/details?format=text"), encode_base16(to_detail(134, 134, 5000000000, 5000000000, 0, 0)));
+    BC_REQUIRE_EQUAL(get_text("/v1/block/confirmed/1/txs/details?format=text"), encode_base16(to_detail(134, 134, 51200000000, 5000000000, 0, 0)));
 }
 
 BC_AUTO_TEST_CASE(native__block_txs_details__candidate_unpushed__not_found)
@@ -1498,7 +1498,7 @@ BC_AUTO_TEST_CASE(native__block_txs_details__in_block_spends__clustered)
     BC_REQUIRE_EQUAL(txs.at(0).as_object().at("fee").as_int64(), 0);
     BC_REQUIRE_EQUAL(txs.at(1).as_object().at("fee").as_int64(), 10);
     BC_REQUIRE_EQUAL(txs.at(2).as_object().at("fee").as_int64(), 10);
-    BC_REQUIRE_EQUAL(txs.at(0).as_object().at("value").as_int64(), 5000000020);
+    BC_REQUIRE_EQUAL(txs.at(0).as_object().at("value").as_int64(), 51200000020);
 }
 
 

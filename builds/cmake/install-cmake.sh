@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
 ###############################################################################
-# Script managing the build and installation of libbitcoin-server and its dependencies.
+# Script managing the build and installation of libgroestlcoin-server and its dependencies.
 #
 # Script options:
 
@@ -113,35 +113,35 @@ if [[ -z ${secp256k1_TAG} ]]; then
 fi
 
 if [[ -z ${libbitcoin_system_OWNER} ]]; then
-    libbitcoin_system_OWNER="libbitcoin"
+    libbitcoin_system_OWNER="Groestlcoin"
 fi
 if [[ -z ${libbitcoin_system_TAG} ]]; then
     libbitcoin_system_TAG="master"
 fi
 
 if [[ -z ${libbitcoin_database_OWNER} ]]; then
-    libbitcoin_database_OWNER="libbitcoin"
+    libbitcoin_database_OWNER="Groestlcoin"
 fi
 if [[ -z ${libbitcoin_database_TAG} ]]; then
     libbitcoin_database_TAG="master"
 fi
 
 if [[ -z ${libbitcoin_network_OWNER} ]]; then
-    libbitcoin_network_OWNER="libbitcoin"
+    libbitcoin_network_OWNER="Groestlcoin"
 fi
 if [[ -z ${libbitcoin_network_TAG} ]]; then
     libbitcoin_network_TAG="master"
 fi
 
 if [[ -z ${libbitcoin_node_OWNER} ]]; then
-    libbitcoin_node_OWNER="libbitcoin"
+    libbitcoin_node_OWNER="Groestlcoin"
 fi
 if [[ -z ${libbitcoin_node_TAG} ]]; then
     libbitcoin_node_TAG="master"
 fi
 
 if [[ -z ${libbitcoin_server_OWNER} ]]; then
-    libbitcoin_server_OWNER="libbitcoin"
+    libbitcoin_server_OWNER="Groestlcoin"
 fi
 if [[ -z ${libbitcoin_server_TAG} ]]; then
     libbitcoin_server_TAG="master"
@@ -707,68 +707,68 @@ main()
 
     if [[ ${BUILD_LIMIT} == "dependencies" ]] ||
        [[ ${BUILD_LIMIT} == "none" ]]; then
-        source_github "${libbitcoin_system_OWNER}" "libbitcoin-system" "${libbitcoin_system_TAG}"
+        source_github "${libbitcoin_system_OWNER}" "libgroestlcoin-system" "${libbitcoin_system_TAG}"
         local SAVE_CPPFLAGS="${CPPFLAGS}"
         export CPPFLAGS="${CPPFLAGS} ${libbitcoin_system_FLAGS[@]}"
-        build_cmake "libbitcoin-system" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_system_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
-        install_cmake "libbitcoin-system" "."
+        build_cmake "libgroestlcoin-system" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_system_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
+        install_cmake "libgroestlcoin-system" "."
         if [[ "${BUILD_POST_INSTALL_CLEAN}" == "yes" ]]; then
-            clean_cmake "libbitcoin-system" "."
+            clean_cmake "libgroestlcoin-system" "."
         fi
         export CPPFLAGS="${SAVE_CPPFLAGS}"
     fi
 
     if [[ ${BUILD_LIMIT} == "dependencies" ]] ||
        [[ ${BUILD_LIMIT} == "none" ]]; then
-        source_github "${libbitcoin_database_OWNER}" "libbitcoin-database" "${libbitcoin_database_TAG}"
+        source_github "${libbitcoin_database_OWNER}" "libgroestlcoin-database" "${libbitcoin_database_TAG}"
         local SAVE_CPPFLAGS="${CPPFLAGS}"
         export CPPFLAGS="${CPPFLAGS} ${libbitcoin_database_FLAGS[@]}"
-        build_cmake "libbitcoin-database" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_database_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
-        install_cmake "libbitcoin-database" "."
+        build_cmake "libgroestlcoin-database" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_database_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
+        install_cmake "libgroestlcoin-database" "."
         if [[ "${BUILD_POST_INSTALL_CLEAN}" == "yes" ]]; then
-            clean_cmake "libbitcoin-database" "."
+            clean_cmake "libgroestlcoin-database" "."
         fi
         export CPPFLAGS="${SAVE_CPPFLAGS}"
     fi
 
     if [[ ${BUILD_LIMIT} == "dependencies" ]] ||
        [[ ${BUILD_LIMIT} == "none" ]]; then
-        source_github "${libbitcoin_network_OWNER}" "libbitcoin-network" "${libbitcoin_network_TAG}"
+        source_github "${libbitcoin_network_OWNER}" "libgroestlcoin-network" "${libbitcoin_network_TAG}"
         local SAVE_CPPFLAGS="${CPPFLAGS}"
         export CPPFLAGS="${CPPFLAGS} ${libbitcoin_network_FLAGS[@]}"
-        build_cmake "libbitcoin-network" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_network_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
-        install_cmake "libbitcoin-network" "."
+        build_cmake "libgroestlcoin-network" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_network_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
+        install_cmake "libgroestlcoin-network" "."
         if [[ "${BUILD_POST_INSTALL_CLEAN}" == "yes" ]]; then
-            clean_cmake "libbitcoin-network" "."
+            clean_cmake "libgroestlcoin-network" "."
         fi
         export CPPFLAGS="${SAVE_CPPFLAGS}"
     fi
 
     if [[ ${BUILD_LIMIT} == "dependencies" ]] ||
        [[ ${BUILD_LIMIT} == "none" ]]; then
-        source_github "${libbitcoin_node_OWNER}" "libbitcoin-node" "${libbitcoin_node_TAG}"
+        source_github "${libbitcoin_node_OWNER}" "libgroestlcoin-node" "${libbitcoin_node_TAG}"
         local SAVE_CPPFLAGS="${CPPFLAGS}"
         export CPPFLAGS="${CPPFLAGS} ${libbitcoin_node_FLAGS[@]}"
-        build_cmake "libbitcoin-node" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_node_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
-        install_cmake "libbitcoin-node" "."
+        build_cmake "libgroestlcoin-node" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_node_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
+        install_cmake "libgroestlcoin-node" "."
         if [[ "${BUILD_POST_INSTALL_CLEAN}" == "yes" ]]; then
-            clean_cmake "libbitcoin-node" "."
+            clean_cmake "libgroestlcoin-node" "."
         fi
         export CPPFLAGS="${SAVE_CPPFLAGS}"
     fi
 
     if [[ ${BUILD_LIMIT} == "target" ]] ||
        [[ ${BUILD_LIMIT} == "none" ]]; then
-        source_github "${libbitcoin_server_OWNER}" "libbitcoin-server" "${libbitcoin_server_TAG}"
+        source_github "${libbitcoin_server_OWNER}" "libgroestlcoin-server" "${libbitcoin_server_TAG}"
         local SAVE_CPPFLAGS="${CPPFLAGS}"
         export CPPFLAGS="${CPPFLAGS} ${libbitcoin_server_FLAGS[@]}"
-        build_cmake "libbitcoin-server" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_server_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
+        build_cmake "libgroestlcoin-server" "builds/cmake" "." "${PARALLEL}" "${libbitcoin_server_OPTIONS[@]}" "${CONFIGURE_OPTIONS_CMAKE[@]}"
         if ! [[ "${BUILD_SKIP_TESTS}" == "yes" || "${BUILD_SKIP_TEST_RUN}" == "yes" ]]; then
-            test_cmake "libbitcoin-server" "." "${PARALLEL}"
+            test_cmake "libgroestlcoin-server" "." "${PARALLEL}"
         fi
-        install_cmake "libbitcoin-server" "."
+        install_cmake "libgroestlcoin-server" "."
         if [[ "${BUILD_POST_INSTALL_CLEAN}" == "yes" ]]; then
-            clean_cmake "libbitcoin-server" "."
+            clean_cmake "libgroestlcoin-server" "."
         fi
         export CPPFLAGS="${SAVE_CPPFLAGS}"
     fi
@@ -1095,7 +1095,7 @@ display_constants()
 
 help()
 {
-    msg "Script managing the build and installation of libbitcoin-server and its dependencies."
+    msg "Script managing the build and installation of libgroestlcoin-server and its dependencies."
     msg ""
     msg "Script options:"
 

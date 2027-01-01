@@ -1,8 +1,8 @@
-"""libzmq (pyzmq) interoperability test for the bs zmq service (bitcoind compatible).
+"""libzmq (pyzmq) interoperability test for the gs zmq service (bitcoind compatible).
 
-Starts bs on a fresh mainnet store with no peers, binds the zmq publisher
+Starts gs on a fresh mainnet store with no peers, binds the zmq publisher
 clear (NULL) and secured (CURVE), connects one real libzmq SUB socket to
-each, and serves mainnet blocks 1..3 to bs from a p2p peer (bs accepts only
+each, and serves mainnet blocks 1..3 to gs from a p2p peer (gs accepts only
 blocks that it requests, so the peer announces each block on cue). Verifies:
   - NULL and CURVE handshakes complete (libzmq socket monitor events)
   - an unauthorized CURVE client is refused (zap status 400)
@@ -93,7 +93,7 @@ def p2p_version(port):
 
 
 class Peer(threading.Thread):
-    """A p2p peer that serves BLOCKS to bs, announcing them only on release."""
+    """A p2p peer that serves BLOCKS to gs, announcing them only on release."""
 
     def __init__(self):
         super().__init__(daemon=True)
@@ -114,7 +114,7 @@ class Peer(threading.Thread):
         self.chain = [bytes.fromhex(GENESIS)[::-1]] + [sha256d(h) for h in self.headers]
 
     def release(self, count):
-        """Announce blocks up to count (1 based) to bs."""
+        """Announce blocks up to count (1 based) to gs."""
         with self.lock:
             self.released = count
 
@@ -169,7 +169,7 @@ class Peer(threading.Thread):
                     self.send("block", block)
 
     def serve(self):
-        # bs drops the channel when it snapshots at a checkpoint and then
+        # gs drops the channel when it snapshots at a checkpoint and then
         # reconnects, so connections are served until the listener closes.
         self.listener.settimeout(60)
         while True:
@@ -184,7 +184,7 @@ class Peer(threading.Thread):
         self.connection.settimeout(0.2)
         buffer = b""
         while True:
-            # Announce newly released headers (bs organizes and requests blocks)
+            # Announce newly released headers (gs organizes and requests blocks)
             # once the channel's own getheaders is answered, so that a reply
             # never trails an announcement that overlaps it.
             with self.lock:
@@ -201,7 +201,7 @@ class Peer(threading.Thread):
             buffer += data
             while len(buffer) >= 24:
                 if buffer[:4] != MAGIC:
-                    raise AssertionError("peer: bad magic from bs")
+                    raise AssertionError("peer: bad magic from gs")
                 (size,) = struct.unpack_from("<I", buffer, 16)
                 if len(buffer) < 24 + size:
                     break
@@ -229,16 +229,16 @@ def check(condition, message):
 
 
 class Server:
-    """A bs process on a fresh store, closed via its console."""
+    """A gs process on a fresh store, closed via its console."""
 
-    def __init__(self, bs, workdir, rpc_port, clear_port, curve_port,
+    def __init__(self, gs, workdir, rpc_port, clear_port, curve_port,
                  server_secret, client_public, peer_port):
-        self.bs = bs
+        self.gs = gs
         self.workdir = workdir
         self.rpc = f"http://127.0.0.1:{rpc_port}/"
         store = os.path.join(workdir, "store").replace("\\", "/")
-        self.config = os.path.join(workdir, "bs.cfg")
-        self.stdout = open(os.path.join(workdir, "bs.stdout"), "wb")
+        self.config = os.path.join(workdir, "gs.cfg")
+        self.stdout = open(os.path.join(workdir, "gs.stdout"), "wb")
         with open(self.config, "w") as cfg:
             cfg.write("\n".join([
                 "[inbound]", "connections = 0",
@@ -268,12 +268,12 @@ class Server:
         self.process = None
 
     def start(self):
-        create = subprocess.run([self.bs, "--config", self.config, "--make"],
+        create = subprocess.run([self.gs, "--config", self.config, "--make"],
                                 stdout=self.stdout, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, timeout=120)
         if create.returncode != 0:
             raise RuntimeError(f"make failed: {create.returncode}")
-        self.process = subprocess.Popen([self.bs, "--config", self.config,
+        self.process = subprocess.Popen([self.gs, "--config", self.config,
                                          "--accept"],
                                         stdin=subprocess.PIPE,
                                         stdout=self.stdout,
@@ -281,13 +281,13 @@ class Server:
         deadline = time.time() + 90
         while time.time() < deadline:
             if self.process.poll() is not None:
-                raise RuntimeError("bs exited during start")
+                raise RuntimeError("gs exited during start")
             try:
                 self.call("getblockcount")
                 return
             except Exception:
                 time.sleep(0.5)
-        raise RuntimeError("bs rpc did not come up")
+        raise RuntimeError("gs rpc did not come up")
 
     def call(self, method, *params):
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
@@ -399,7 +399,7 @@ class Subscriber:
 def expect_block(subscriber, index, topics):
     """Expect the notifications of block index (0 based) on the topics.
 
-    bs prunes (snapshots) the store on its first block, dropping and then
+    gs prunes (snapshots) the store on its first block, dropping and then
     re-establishing the peer channel, so delivery is allowed a full minute.
     """
     display_hash, raw = BLOCKS[index]
@@ -426,7 +426,7 @@ def expect_block(subscriber, index, topics):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--bs", default=r"C:\Source\evoskuil\libbitcoin-server\bin\x64\Debug\v145\static\bs.exe")
+    parser.add_argument("--gs", default=r"C:\Source\evoskuil\libbitcoin-server\bin\x64\Debug\v145\static\gs.exe")
     parser.add_argument("--workdir", default=os.path.join(os.environ.get("TEMP", "."), "zmq_interop"))
     args = parser.parse_args()
 
@@ -445,11 +445,11 @@ def main():
     ports = (free_port(), free_port(), free_port())
     peer = Peer()
     peer.start()
-    server = Server(args.bs, args.workdir, *ports, server_secret.decode(),
+    server = Server(args.gs, args.workdir, *ports, server_secret.decode(),
                     client_public.decode(), peer.port)
     context = zmq.Context()
     try:
-        print("starting bs (make, run)...")
+        print("starting gs (make, run)...")
         server.start()
         check(server.call("getblockcount") == 0, "fresh store at genesis")
 
@@ -471,7 +471,7 @@ def main():
         check(not clear.disconnected(), "null: alive through heartbeats (PING answered)")
         check(not curve.disconnected(), "curve: alive through heartbeats (PING answered)")
 
-        check(peer.shaken.wait(30), "peer: bs connected and completed the p2p handshake")
+        check(peer.shaken.wait(30), "peer: gs connected and completed the p2p handshake")
 
         print("releasing block 1...")
         peer.release(1)

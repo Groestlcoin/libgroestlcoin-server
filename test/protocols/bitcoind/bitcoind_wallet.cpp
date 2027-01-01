@@ -25,11 +25,11 @@ namespace {
 
 // Block 1 coinbase pays its key (p2pk).
 #define BLOCK1_KEY "0496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858ee"
-#define ABANDON_84_ZPUB "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
-#define ABANDON_84_RECEIVE0 "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"
-#define ABANDON_84_RECEIVE1 "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g"
-#define ABANDON_84_CHANGE0 "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el"
-#define MAINNET_M "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi"
+#define ABANDON_84_ZPUB "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AHsbxPu"
+#define ABANDON_84_RECEIVE0 "grs1qcr8te4kr609gcawutmrza0j4xv80jy8zv7xgaa"
+#define ABANDON_84_RECEIVE1 "grs1qnjg0jd8228aq7egyzacy8cys3knf9xvryj2guf"
+#define ABANDON_84_CHANGE0 "grs1q8c6fshw2dlwun7ekn9qwf37cu2rn755uufamq7"
+#define MAINNET_M "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBsoWepH"
 
 int64_t code_of(const json::value& response) NOEXCEPT
 {
@@ -45,7 +45,7 @@ std::string account_xpub() NOEXCEPT
 {
     wallet::hd_public key{};
     auto type = wallet::script_type::invalid;
-    wallet::account::decode(key, type, ABANDON_84_ZPUB, wallet::btc_mainnet);
+    wallet::account::decode(key, type, ABANDON_84_ZPUB, wallet::grs_mainnet);
     return key.encoded();
 }
 

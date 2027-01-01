@@ -171,40 +171,40 @@ BC_AUTO_TEST_CASE(admin__native_configuration__advertised__native_urls)
 BC_AUTO_TEST_CASE(admin__native_configuration__payout_address__payout_accounts)
 {
     config_.server.stratum_v1.connections = 1;
-    config_.server.stratum_v1.payout_address = system::wallet::address{ "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" };
+    config_.server.stratum_v1.payout_address = system::wallet::address{ "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR" };
     config_.server.stratum_sl.connections = 1;
-    config_.server.stratum_sl.payout_address = system::wallet::address{ "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" };
+    config_.server.stratum_sl.payout_address = system::wallet::address{ "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR" };
     const auto response = get_json("/v1/configuration?format=json");
     const auto& accounts = response.at("admin").at("accounts").as_object();
     BC_REQUIRE_EQUAL(accounts.size(), 2u);
-    BC_REQUIRE_EQUAL(accounts.at("stratum_v1").as_string(), "addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)");
-    BC_REQUIRE_EQUAL(accounts.at("stratum_sl").as_string(), "addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)");
+    BC_REQUIRE_EQUAL(accounts.at("stratum_v1").as_string(), "addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)");
+    BC_REQUIRE_EQUAL(accounts.at("stratum_sl").as_string(), "addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)");
 }
 
 BC_AUTO_TEST_CASE(admin__native_configuration__disabled_payout_address__empty)
 {
-    config_.server.stratum_v2.payout_address = system::wallet::address{ "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" };
+    config_.server.stratum_v2.payout_address = system::wallet::address{ "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR" };
     const auto response = get_json("/v1/configuration?format=json");
     BC_REQUIRE(response.at("admin").at("accounts").as_object().empty());
 }
 
 BC_AUTO_TEST_CASE(admin__native_configuration__donate_payout_accounts__ordered)
 {
-    config_.server.wallet.donate_address = system::wallet::address{ "1BitcoinEaterAddressDontSendf59kuE" };
-    config_.server.wallet.donate_account = system::wallet::descriptor{ "addr(1BitcoinEaterAddressDontSendf59kuE)", system::wallet::btc_mainnet, false };
-    config_.server.wallet.accounts = { system::wallet::descriptor{ "addr(3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy)", system::wallet::btc_mainnet, false }, system::wallet::descriptor{ "addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)", system::wallet::btc_mainnet, false } };
+    config_.server.wallet.donate_address = system::wallet::address{ "Fftc4iT9o5aCHmekjksLgKbD6p4bH1Cmmw" };
+    config_.server.wallet.donate_account = system::wallet::descriptor{ "addr(Fftc4iT9o5aCHmekjksLgKbD6p4bH1Cmmw)", system::wallet::grs_mainnet, false };
+    config_.server.wallet.accounts = { system::wallet::descriptor{ "addr(3J98t1WpEZ73CNmQviecrnyiWrnqSwU8e6)", system::wallet::grs_mainnet, false }, system::wallet::descriptor{ "addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)", system::wallet::grs_mainnet, false } };
     config_.server.stratum_v1.connections = 1;
-    config_.server.stratum_v1.payout_address = system::wallet::address{ "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" };
+    config_.server.stratum_v1.payout_address = system::wallet::address{ "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR" };
     const auto response = get_json("/v1/configuration?format=json");
-    const std::string expected{ R"json({"donate":"addr(1BitcoinEaterAddressDontSendf59kuE)","stratum_v1":"addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)","account1":"addr(3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy)","account2":"addr(1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)"})json" };
+    const std::string expected{ R"json({"donate":"addr(Fftc4iT9o5aCHmekjksLgKbD6p4bH1Cmmw)","stratum_v1":"addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)","account1":"addr(3J98t1WpEZ73CNmQviecrnyiWrnqSwU8e6)","account2":"addr(FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR)"})json" };
     BC_REQUIRE_EQUAL(system::json::serialize(response.at("admin").at("accounts")), expected);
 }
 
 BC_AUTO_TEST_CASE(admin__native_configuration__faucet_address__faucet_account)
 {
-    config_.server.wallet.faucet_address = system::wallet::address{ "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4" };
+    config_.server.wallet.faucet_address = system::wallet::address{ "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5" };
     const auto response = get_json("/v1/configuration?format=json");
-    BC_REQUIRE_EQUAL(response.at("admin").at("accounts").at("faucet").as_string(), "addr(bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4)");
+    BC_REQUIRE_EQUAL(response.at("admin").at("accounts").at("faucet").as_string(), "addr(grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5)");
 }
 
 BC_AUTO_TEST_CASE(admin__native_top__default__not_acceptable)
@@ -649,7 +649,7 @@ BC_FIXTURE_TEST_SUITE(admin_metrics_tests, admin_metrics_setup_fixture)
 BC_AUTO_TEST_CASE(admin__metrics__format_text__exposition)
 {
     BC_REQUIRE(collect());
-    BC_REQUIRE(get_text("/v1/metrics?format=text").find("# TYPE bs_block_validated_total counter\n") != std::string::npos);
+    BC_REQUIRE(get_text("/v1/metrics?format=text").find("# TYPE gs_block_validated_total counter\n") != std::string::npos);
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__format_text__collections_rendered)
@@ -657,25 +657,25 @@ BC_AUTO_TEST_CASE(admin__metrics__format_text__collections_rendered)
     const auto collected = collect();
     const auto text = get_text("/v1/metrics?format=text");
     BC_REQUIRE(collected);
-    BC_REQUIRE(text.find("# TYPE bs_peers gauge\nbs_peers{direction=\"inbound\"} 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_messages_total counter\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_confirmed_height 9\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_store_bytes gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_mining_rigs gauge\nbs_mining_rigs 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_mining_shares_total counter\nbs_mining_shares_total{result=\"accepted\"} 0\nbs_mining_shares_total{result=\"rejected\"} 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_mining_work_total counter\nbs_mining_work_total 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_mining_blocks_total counter\nbs_mining_blocks_total 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_fee_estimate gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_connections{service=\"admin\"} 1\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_connections_limit gauge\nbs_connections_limit{service=\"admin\"} ") != std::string::npos);
-    BC_REQUIRE(text.find("bs_build_info{version=\"") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_peers_inbound_limit gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_difficulty gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_pool_bytes gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_store_fault 0\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_store_full 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_peers gauge\ngs_peers{direction=\"inbound\"} 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_messages_total counter\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_confirmed_height 9\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_store_bytes gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_mining_rigs gauge\ngs_mining_rigs 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_mining_shares_total counter\ngs_mining_shares_total{result=\"accepted\"} 0\ngs_mining_shares_total{result=\"rejected\"} 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_mining_work_total counter\ngs_mining_work_total 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_mining_blocks_total counter\ngs_mining_blocks_total 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_fee_estimate gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_connections{service=\"admin\"} 1\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_connections_limit gauge\ngs_connections_limit{service=\"admin\"} ") != std::string::npos);
+    BC_REQUIRE(text.find("gs_build_info{version=\"") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_peers_inbound_limit gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_difficulty gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_pool_bytes gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_store_fault 0\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_store_full 0\n") != std::string::npos);
     BC_REQUIRE(text.find("# TYPE process_start_time_seconds gauge\n") != std::string::npos);
-    BC_REQUIRE(text.find("# TYPE bs_system_cores gauge\n") != std::string::npos);
+    BC_REQUIRE(text.find("# TYPE gs_system_cores gauge\n") != std::string::npos);
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__format_text__pool_totals_rendered)
@@ -685,11 +685,11 @@ BC_AUTO_TEST_CASE(admin__metrics__format_text__pool_totals_rendered)
     const auto text = get_text("/v1/metrics?format=text");
     BC_REQUIRE(mined);
     BC_REQUIRE(collected);
-    BC_REQUIRE(text.find("bs_mining_rigs 1\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_mining_shares_total{result=\"accepted\"} 1\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_mining_shares_total{result=\"rejected\"} 1\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_mining_work_total 4295032833\n") != std::string::npos);
-    BC_REQUIRE(text.find("bs_mining_blocks_total 1\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_mining_rigs 1\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_mining_shares_total{result=\"accepted\"} 1\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_mining_shares_total{result=\"rejected\"} 1\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_mining_work_total 1048577\n") != std::string::npos);
+    BC_REQUIRE(text.find("gs_mining_blocks_total 1\n") != std::string::npos);
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__prometheus_accept__ok)
@@ -703,13 +703,13 @@ BC_AUTO_TEST_CASE(admin__metrics__format_json__families)
 {
     const auto collected = collect();
     const auto metrics = get_json("/v1/metrics?format=json");
-    const auto height = family_of(metrics, "bs_confirmed_height");
-    const auto peers = family_of(metrics, "bs_peers");
+    const auto height = family_of(metrics, "gs_confirmed_height");
+    const auto peers = family_of(metrics, "gs_peers");
     const auto& sample = peers.at("samples").as_array().front();
     BC_REQUIRE(collected);
     BC_REQUIRE_EQUAL(height.at("type").as_string(), "gauge");
     BC_REQUIRE_EQUAL(height.at("samples").as_array().front().at("value").as_int64(), 9);
-    BC_REQUIRE_EQUAL(sample.at("name").as_string(), "bs_peers");
+    BC_REQUIRE_EQUAL(sample.at("name").as_string(), "gs_peers");
     BC_REQUIRE_EQUAL(sample.at("labels").at("direction").as_string(), "inbound");
 }
 
@@ -717,12 +717,12 @@ BC_AUTO_TEST_CASE(admin__metrics__format_json__suffixed_sample_names)
 {
     const auto collected = collect();
     const auto metrics = get_json("/v1/metrics?format=json");
-    const auto family = family_of(metrics, "bs_tx_dropped");
+    const auto family = family_of(metrics, "gs_tx_dropped");
     const auto& samples = family.at("samples").as_array();
     BC_REQUIRE(collected);
     BC_REQUIRE_EQUAL(family.at("type").as_string(), "summary");
-    BC_REQUIRE_EQUAL(samples.front().at("name").as_string(), "bs_tx_dropped_sum");
-    BC_REQUIRE_EQUAL(samples.back().at("name").as_string(), "bs_tx_dropped_count");
+    BC_REQUIRE_EQUAL(samples.front().at("name").as_string(), "gs_tx_dropped_sum");
+    BC_REQUIRE_EQUAL(samples.back().at("name").as_string(), "gs_tx_dropped_count");
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__websocket_json__families)
@@ -730,14 +730,14 @@ BC_AUTO_TEST_CASE(admin__metrics__websocket_json__families)
     BC_REQUIRE(collect());
     BC_REQUIRE(!ws_upgrade());
     const auto metrics = ws_get_json("/v1/metrics?format=json");
-    BC_REQUIRE_EQUAL(family_of(metrics, "bs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
+    BC_REQUIRE_EQUAL(family_of(metrics, "gs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__websocket_text__exposition)
 {
     BC_REQUIRE(collect());
     BC_REQUIRE(!ws_upgrade());
-    BC_REQUIRE(ws_get_text("/v1/metrics?format=text").find("bs_confirmed_height 9\n") != std::string::npos);
+    BC_REQUIRE(ws_get_text("/v1/metrics?format=text").find("gs_confirmed_height 9\n") != std::string::npos);
 }
 
 BC_AUTO_TEST_CASE(admin__metrics__extra_segment__bad_target)
@@ -757,9 +757,9 @@ BC_AUTO_TEST_CASE(admin__ws_metrics_subscribe__collected__snapshot_then_notifica
     const auto snapshot = ws_get_json("/v1/metrics/subscribe");
     BC_REQUIRE(collect_metrics());
     const auto notification = ws_receive_json();
-    BC_REQUIRE_EQUAL(family_of(snapshot, "bs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
+    BC_REQUIRE_EQUAL(family_of(snapshot, "gs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
     BC_REQUIRE_EQUAL(notification.at("notify").as_string(), "metrics");
-    BC_REQUIRE_EQUAL(family_of(notification.at("data"), "bs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
+    BC_REQUIRE_EQUAL(family_of(notification.at("data"), "gs_confirmed_height").at("samples").as_array().front().at("value").as_int64(), 9);
 }
 
 BC_AUTO_TEST_SUITE_END()

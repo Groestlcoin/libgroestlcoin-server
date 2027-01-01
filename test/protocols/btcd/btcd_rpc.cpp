@@ -44,9 +44,9 @@ static const code decode_hex{ server::error::btcd::deserialization_error };
 // mock_block10 chains onto block9 and pays found_address from its second
 // transaction only (its other outputs pay distinct key/script hashes), so
 // filter watching found_address matches exactly one of its transactions.
-static const std::string found_address{ "1BaMPFdqMUQ46BV8iRcwbVfsam57oBLMM" };
-static const std::string other_address{ "1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn" };
-static const std::string script_address{ "31xsx7sPoS2UfoUAKfoXLX6wTPvpetyo7s" };
+static const std::string found_address{ "FVMHoHz1Pr9wVhCc1pR6Q7HzXk32kN8yGQ" };
+static const std::string other_address{ "FnzwRWVQM18mpTK3F5a93xKrYd238y1Kdp" };
+static const std::string script_address{ "31xsx7sPoS2UfoUAKfoXLX6wTPvpeEBniy" };
 static const std::string bogus_address{ "not-an-address" };
 
 namespace {
@@ -321,9 +321,9 @@ BC_AUTO_TEST_CASE(btcd_rpc__generate__blocks__internal)
 
 BC_AUTO_TEST_CASE(btcd_rpc__getcurrentnet__mainnet__magic)
 {
-    // The fixture configures mainnet, magic 3652501241 (0xd9b4bef9).
+    // The fixture configures mainnet, Groestlcoin magic 3568615161 (0xd4b4bef9).
     const auto response = rpc("getcurrentnet");
-    BC_REQUIRE_EQUAL(response.at("result").as_int64(), 3652501241);
+    BC_REQUIRE_EQUAL(response.at("result").as_int64(), 3568615161);
 }
 
 BC_AUTO_TEST_CASE(btcd_rpc__getdifficulty__ten_block_store__one)

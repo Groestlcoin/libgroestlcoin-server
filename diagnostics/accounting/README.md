@@ -1,16 +1,16 @@
 # Mining accounting
 
-A backend for the accounting feed of bs: a proxy that writes the events of
+A backend for the accounting feed of gs: a proxy that writes the events of
 the mining pool to a database, the table definitions for PostgreSQL, and a
 Grafana dashboard of the result.
 
 ```
-bs [accounting] ── ws/wss ──> proxy ── ODBC ──> database ──> Grafana
+gs [accounting] ── ws/wss ──> proxy ── ODBC ──> database ──> Grafana
 ```
 
 | File | Content |
 | ---- | ------- |
-| `bs_accounting/` | The proxy (`bs-accounting-proxy`) |
+| `gs_accounting/` | The proxy (`gs-accounting-proxy`) |
 | `proxy.example.toml` | Proxy configuration: feed, node label, ODBC connection |
 | `schema/postgresql.sql` | Tables |
 | `schema/postgresql-views.sql` | Views: feed gaps, work per worker and hour, rig totals |
@@ -20,7 +20,7 @@ bs [accounting] ── ws/wss ──> proxy ── ODBC ──> database ──>
 
 ## Feed
 
-With `[accounting]` configured, bs pushes the events of its mining pool over
+With `[accounting]` configured, gs pushes the events of its mining pool over
 websocket: `registered` and `deregistered` (a mining rig of a connection),
 `accepted` (a share), `found` (a share that is a block) and
 `rejected`. The service takes no request and has no snapshot or replay: an
@@ -57,7 +57,7 @@ an ODBC driver can take the rows. The table definitions are per database.
 - `node` is the label configured in the proxy, so several nodes share one
   database, one proxy each.
 - `session` is the `feed_session.opened_at` of the connection on which the
-  row arrived. bs numbers rigs and shares from zero again when it restarts,
+  row arrived. gs numbers rigs and shares from zero again when it restarts,
   which ends the session, so the numbers are unique within one.
 - `payout` is the script hash of the address a worker's account is, zero
   where its account is a name. A worker is told from another by `payout` and
@@ -85,7 +85,7 @@ an ODBC driver can take the rows. The table definitions are per database.
 3. Copy `proxy.example.toml`, set the feed, the node label and the ODBC
    connection string, and run the proxy.
 
-        venv/bin/bs-accounting-proxy proxy.toml
+        venv/bin/gs-accounting-proxy proxy.toml
 
 4. Place `grafana/datasource.yml` in the `datasources` directory of Grafana's
    provisioning, with the password of a database role that may only read,

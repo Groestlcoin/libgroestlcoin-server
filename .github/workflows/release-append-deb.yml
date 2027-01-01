@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -80,7 +80,7 @@ jobs:
       - name: Download and stage release release assets
         shell: bash
         env:
-          BINARY_NAME: 'bs'
+          BINARY_NAME: 'gs'
           PATTERN: '*-linux-*'
           TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
@@ -164,11 +164,11 @@ jobs:
       matrix:
         include:
           - architecture: "amd64"
-            baseline: "bs-linux-x64"
+            baseline: "gs-linux-x64"
             pattern: "*x64*"
 
           - architecture: "arm64"
-            baseline: "bs-linux-arm64"
+            baseline: "gs-linux-arm64"
             pattern: "*arm64*"
 
     env:
@@ -196,14 +196,14 @@ jobs:
           set -euo pipefail
 
           PACKAGING="project/packaging/debian"
-          LIBRARY="package/usr/lib/libbitcoin-server"
+          LIBRARY="package/usr/lib/libgroestlcoin-server"
           mkdir -p package/DEBIAN "${LIBRARY}" packages
 
           FOUND=0
           for DIR in binaries/${{ matrix.pattern }}; do
             [ -d "${DIR}" ] || continue
             NAME=$(basename "${DIR}")
-            BIN="${DIR}/bs"
+            BIN="${DIR}/gs"
             if [ ! -f "${BIN}" ]; then
               # tolerate BINARY_NAME mismatches if any
               BIN=$(find "${DIR}" -maxdepth 1 -type f ! -name '*.asc' | head -n1 || true)
@@ -226,15 +226,15 @@ jobs:
             exit 1
           fi
 
-          install -D -m 0644 "project/packaging/systemd/bs.cfg" \
-            "package/etc/libbitcoin-server/bs.cfg"
-          install -D -m 0644 "project/packaging/systemd/libbitcoin-server.service" \
-            "package/usr/lib/systemd/system/libbitcoin-server.service"
-          install -D -m 0644 "project/packaging/systemd/libbitcoin-server.sysusers" \
-            "package/usr/lib/sysusers.d/libbitcoin-server.conf"
-          install -D -m 0644 "project/packaging/systemd/libbitcoin-server.tmpfiles" \
-            "package/usr/lib/tmpfiles.d/libbitcoin-server.conf"
-          echo /etc/libbitcoin-server/bs.cfg > package/DEBIAN/conffiles
+          install -D -m 0644 "project/packaging/systemd/gs.cfg" \
+            "package/etc/libgroestlcoin-server/gs.cfg"
+          install -D -m 0644 "project/packaging/systemd/libgroestlcoin-server.service" \
+            "package/usr/lib/systemd/system/libgroestlcoin-server.service"
+          install -D -m 0644 "project/packaging/systemd/libgroestlcoin-server.sysusers" \
+            "package/usr/lib/sysusers.d/libgroestlcoin-server.conf"
+          install -D -m 0644 "project/packaging/systemd/libgroestlcoin-server.tmpfiles" \
+            "package/usr/lib/tmpfiles.d/libgroestlcoin-server.conf"
+          echo /etc/libgroestlcoin-server/gs.cfg > package/DEBIAN/conffiles
 
           sed -e "s|@VERSION@|${VERSION}|" \
               -e "s|@ARCHITECTURE@|${{ matrix.architecture }}|" \
@@ -248,7 +248,7 @@ jobs:
           install -m 0755 "${PACKAGING}/postrm" package/DEBIAN/postrm
           chmod 0755 package/DEBIAN/postinst
 
-          DEB="packages/libbitcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
+          DEB="packages/libgroestlcoin-server_${VERSION}_${{ matrix.architecture }}.deb"
           dpkg-deb --root-owner-group --build package "${DEB}"
           dpkg-deb --info "${DEB}"
           dpkg-deb --contents "${DEB}"

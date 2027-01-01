@@ -71,7 +71,7 @@ static std::string unknown_genesis_config()
 
 BC_AUTO_TEST_CASE(parser__parse__net_testnet4__testnet4_defaults)
 {
-    const char* argv[]{ "bs", "-n", "testnet4" };
+    const char* argv[]{ "gs", "-n", "testnet4" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -90,7 +90,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_testnet4__testnet4_defaults)
 
 BC_AUTO_TEST_CASE(parser__parse__net_testnet5__testnet5_defaults)
 {
-    const char* argv[]{ "bs", "-n", "testnet5" };
+    const char* argv[]{ "gs", "-n", "testnet5" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -109,27 +109,27 @@ BC_AUTO_TEST_CASE(parser__parse__net_testnet5__testnet5_defaults)
 
 BC_AUTO_TEST_CASE(parser__parse__net_attached_signet__signet_defaults)
 {
-    const char* argv[]{ "bs", "-nsignet" };
+    const char* argv[]{ "gs", "-nsignet" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(2, argv, error));
     BC_REQUIRE(instance.configured.bitcoin.network == selection::signet);
-    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 1087308554u);
+    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 1989588002u);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__net_long_form__regtest_defaults)
 {
-    const char* argv[]{ "bs", "--net=regtest" };
+    const char* argv[]{ "gs", "--net=regtest" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(2, argv, error));
     BC_REQUIRE(instance.configured.bitcoin.network == selection::regtest);
-    BC_REQUIRE_EQUAL(instance.configured.bitcoin.prefix.p2w, "bcrt");
+    BC_REQUIRE_EQUAL(instance.configured.bitcoin.prefix.p2w, "grsrt");
 }
 
 BC_AUTO_TEST_CASE(parser__parse__net_bare__false)
 {
-    const char* argv[]{ "bs", "-n" };
+    const char* argv[]{ "gs", "-n" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(!instance.parse(2, argv, error));
@@ -137,7 +137,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_bare__false)
 
 BC_AUTO_TEST_CASE(parser__parse__net_unknown__false)
 {
-    const char* argv[]{ "bs", "-n", "testnet" };
+    const char* argv[]{ "gs", "-n", "testnet" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(!instance.parse(3, argv, error));
@@ -147,7 +147,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_unknown__false)
 
 BC_AUTO_TEST_CASE(parser__parse__make__mainnet_defaults)
 {
-    const char* argv[]{ "bs", "-m" };
+    const char* argv[]{ "gs", "-m" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(2, argv, error));
@@ -156,14 +156,14 @@ BC_AUTO_TEST_CASE(parser__parse__make__mainnet_defaults)
     BC_REQUIRE(configured.make);
     BC_REQUIRE(configured.net == selection::none);
     BC_REQUIRE(configured.bitcoin.network == selection::mainnet);
-    BC_REQUIRE_EQUAL(configured.network.identifier, 3652501241u);
+    BC_REQUIRE_EQUAL(configured.network.identifier, 3568615161u);
     BC_REQUIRE_EQUAL(configured.database.path, default_store("mainnet"));
     BC_REQUIRE_EQUAL(configured.database.strong.buckets, 1'359'871'695u);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__make_net__net_defaults)
 {
-    const char* argv[]{ "bs", "-m", "-n", "regtest" };
+    const char* argv[]{ "gs", "-m", "-n", "regtest" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(4, argv, error));
@@ -179,7 +179,7 @@ BC_AUTO_TEST_CASE(parser__parse__make_net__net_defaults)
 BC_AUTO_TEST_CASE(parser__parse__no_net__unset)
 {
     const auto config = write_config("");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -191,31 +191,31 @@ BC_AUTO_TEST_CASE(parser__parse__no_net__unset)
 BC_AUTO_TEST_CASE(parser__parse__configured_network__configured_defaults)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     BC_REQUIRE(instance.configured.bitcoin.network == selection::signet);
-    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 1087308554u);
+    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 1989588002u);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__public_signet__public_defaults)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
-    BC_REQUIRE_EQUAL(instance.configured.bitcoin.milestone.height(), 321295u);
-    BC_REQUIRE(instance.configured.bitcoin.minimum_work != system::null_hash);
-    BC_REQUIRE_EQUAL(instance.configured.network.outbound.seeds.size(), 3u);
+    BC_REQUIRE_EQUAL(instance.configured.bitcoin.milestone.height(), 0u);
+    BC_REQUIRE(static_cast<const system::hash_digest&>(instance.configured.bitcoin.minimum_work) == static_cast<const system::hash_digest&>(system::settings{ selection::signet }.minimum_work));
+    BC_REQUIRE_EQUAL(instance.configured.network.outbound.seeds.size(), 2u);
     BC_REQUIRE_EQUAL(instance.configured.node.currency_window_minutes, 1440u);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__custom_signet__public_defaults_cleared)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\nsignet_challenge = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -230,7 +230,7 @@ BC_AUTO_TEST_CASE(parser__parse__custom_signet__public_defaults_cleared)
 BC_AUTO_TEST_CASE(parser__parse__custom_signet_configured_seed__seed_retained)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\nsignet_challenge = 1\n[outbound]\nseed = seed.example.com\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -243,7 +243,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_network_unconfigured_path__network_p
     std::ofstream file{ path };
     file << "[bitcoin]\nnetwork = signet\n";
     file.close();
-    const char* argv[]{ "bs", "-c", path.c_str() };
+    const char* argv[]{ "gs", "-c", path.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -253,7 +253,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_network_unconfigured_path__network_p
 BC_AUTO_TEST_CASE(parser__parse__make_configured_network__configured_defaults)
 {
     const auto config = write_config("[bitcoin]\nnetwork = regtest\n");
-    const char* argv[]{ "bs", "-m", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-m", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(4, argv, error));
@@ -264,7 +264,7 @@ BC_AUTO_TEST_CASE(parser__parse__make_configured_network__configured_defaults)
 BC_AUTO_TEST_CASE(parser__parse__net_matching_network__net_network)
 {
     const auto config = write_config("[bitcoin]\nnetwork = testnet4\n");
-    const char* argv[]{ "bs", "-n", "testnet4", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "testnet4", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -274,7 +274,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_matching_network__net_network)
 BC_AUTO_TEST_CASE(parser__parse__net_conflicting_network__net_network_configured_values)
 {
     const auto config = write_config("[bitcoin]\nnetwork = regtest\n[outbound]\nconnections = 7\n[table.strong]\nbuckets = 42\n");
-    const char* argv[]{ "bs", "-n", "testnet4", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "testnet4", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -291,19 +291,19 @@ BC_AUTO_TEST_CASE(parser__parse__net_conflicting_network__net_network_configured
 BC_AUTO_TEST_CASE(parser__parse__net_mainnet_configured_network__net_network)
 {
     const auto config = write_config("[bitcoin]\nnetwork = testnet4\n");
-    const char* argv[]{ "bs", "-n", "mainnet", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "mainnet", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
     BC_REQUIRE(instance.configured.bitcoin.network == selection::mainnet);
-    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 3652501241u);
+    BC_REQUIRE_EQUAL(instance.configured.network.identifier, 3568615161u);
     BC_REQUIRE_EQUAL(instance.configured.database.path, store_path("mainnet"));
 }
 
 BC_AUTO_TEST_CASE(parser__parse__net_mainnet_known_genesis__mainnet_defaults)
 {
     const auto config = write_config(genesis_config(selection::testnet5));
-    const char* argv[]{ "bs", "-n", "mainnet", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "mainnet", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -314,7 +314,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_mainnet_known_genesis__mainnet_defaults)
 BC_AUTO_TEST_CASE(parser__parse__configured_path__network_under_path)
 {
     const auto config = write_config("");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -324,7 +324,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_path__network_under_path)
 BC_AUTO_TEST_CASE(parser__parse__configured_path_net__net_under_path)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\n");
-    const char* argv[]{ "bs", "-n", "regtest", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -334,7 +334,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_path_net__net_under_path)
 BC_AUTO_TEST_CASE(parser__parse__configured_path_configured_network__network_under_path)
 {
     const auto config = write_config("[bitcoin]\nnetwork = signet\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -343,7 +343,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_path_configured_network__network_und
 
 BC_AUTO_TEST_CASE(parser__parse__unconfigured_paths__network_root)
 {
-    const char* argv[]{ "bs", "-n", "testnet4" };
+    const char* argv[]{ "gs", "-n", "testnet4" };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -359,7 +359,7 @@ BC_AUTO_TEST_CASE(parser__parse__unconfigured_paths__network_root)
 BC_AUTO_TEST_CASE(parser__parse__relative_paths__under_root)
 {
     const auto config = write_config("[folders]\nconsole = logs\nevents = events\npeers = peers\nstore = data\nadmin = web\n[admin]\ncert_path = cert.pem\n[electrum]\nkey_path = keys/key.pem\n");
-    const char* argv[]{ "bs", "-n", "regtest", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -378,7 +378,7 @@ BC_AUTO_TEST_CASE(parser__parse__relative_paths__under_root)
 BC_AUTO_TEST_CASE(parser__parse__conflicts_and_balance__configured)
 {
     const auto config = write_config("[electrum]\nconflicts = true\nbalance = optimistic\n[esplora]\nbalance = pessimistic\n");
-    const char* argv[]{ "bs", "-n", "regtest", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -393,7 +393,7 @@ BC_AUTO_TEST_CASE(parser__parse__conflicts_and_balance__configured)
 BC_AUTO_TEST_CASE(parser__parse__balance_unknown__false)
 {
     const auto config = write_config("[electrum]\nbalance = unknown\n");
-    const char* argv[]{ "bs", "-n", "regtest", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(!instance.parse(5, argv, error));
@@ -402,7 +402,7 @@ BC_AUTO_TEST_CASE(parser__parse__balance_unknown__false)
 BC_AUTO_TEST_CASE(parser__parse__pool_section__database_and_node_configured)
 {
     const auto config = write_config("[pool]\ncutoff_rate = 0.00001\nmaximum_outcomes = 8\nbytes_per_sigop = 10\ncompactor_ratio = 20\nminimum_fee_rate = 0.00002\n");
-    const char* argv[]{ "bs", "-n", "regtest", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -417,7 +417,7 @@ BC_AUTO_TEST_CASE(parser__parse__absolute_paths__unchanged)
 {
     const auto absolute = std::filesystem::current_path() / "logs";
     const auto config = write_config("[folders]\nconsole = " + absolute.string() + "\n[admin]\ncert_path = " + absolute.string() + "\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -431,7 +431,7 @@ BC_AUTO_TEST_CASE(parser__parse__absolute_paths__unchanged)
 BC_AUTO_TEST_CASE(parser__parse__known_genesis__genesis_network_defaults)
 {
     const auto config = write_config(genesis_config(selection::testnet5));
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -447,7 +447,7 @@ BC_AUTO_TEST_CASE(parser__parse__known_genesis__genesis_network_defaults)
 BC_AUTO_TEST_CASE(parser__parse__unknown_genesis__mainnet_defaults)
 {
     const auto config = write_config(unknown_genesis_config());
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -462,7 +462,7 @@ BC_AUTO_TEST_CASE(parser__parse__unknown_genesis__mainnet_defaults)
 BC_AUTO_TEST_CASE(parser__parse__configured_network_known_genesis__configured_network_defaults)
 {
     const auto config = write_config(genesis_config(selection::testnet5) + "network = signet\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -476,7 +476,7 @@ BC_AUTO_TEST_CASE(parser__parse__configured_network_known_genesis__configured_ne
 BC_AUTO_TEST_CASE(parser__parse__net_known_genesis__net_defaults)
 {
     const auto config = write_config(genesis_config(selection::testnet5));
-    const char* argv[]{ "bs", "-n", "testnet4", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "testnet4", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -492,7 +492,7 @@ BC_AUTO_TEST_CASE(parser__parse__net_known_genesis__net_defaults)
 BC_AUTO_TEST_CASE(parser__parse__stratum_disabled__configured_defaults)
 {
     const auto config = write_config("");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -503,7 +503,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_disabled__configured_defaults)
 BC_AUTO_TEST_CASE(parser__parse__stratum_enabled__largest_address_coinbase)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -513,37 +513,37 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_enabled__largest_address_coinbase)
 
 BC_AUTO_TEST_CASE(parser__parse__prefix__configured)
 {
-    const auto config = write_config("[prefix]\np2kh = 111\np2sh = 196\nwif = 239\nwitness = tb\nsilent = tsp\nsilent_scan = tspscan\nsilent_spend = tspspend\nhd_private = 70615956\nhd_public = 70617039\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const auto config = write_config("[prefix]\np2kh = 111\np2sh = 196\nwif = 239\nwitness = tgrs\nsilent = tgrssp\nsilent_scan = tgrsspscan\nsilent_spend = tgrsspspend\nhd_private = 70615956\nhd_public = 70617039\n");
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     const auto& prefix = instance.configured.bitcoin.prefix;
-    BC_REQUIRE_EQUAL(prefix.p2kh, system::wallet::ctx::btc::test.p2kh);
-    BC_REQUIRE_EQUAL(prefix.p2sh, system::wallet::ctx::btc::test.p2sh);
-    BC_REQUIRE_EQUAL(prefix.wif, system::wallet::ctx::btc::test.wif);
-    BC_REQUIRE_EQUAL(prefix.p2w, system::wallet::ctx::btc::test.p2w);
-    BC_REQUIRE_EQUAL(prefix.sp, system::wallet::ctx::btc::test.sp);
-    BC_REQUIRE_EQUAL(prefix.sp_scan, system::wallet::ctx::btc::test.sp_scan);
-    BC_REQUIRE_EQUAL(prefix.sp_spend, system::wallet::ctx::btc::test.sp_spend);
-    BC_REQUIRE_EQUAL(prefix.hd_prefixes(), system::wallet::ctx::btc::test.hd_prefixes());
+    BC_REQUIRE_EQUAL(prefix.p2kh, system::wallet::ctx::grs::test.p2kh);
+    BC_REQUIRE_EQUAL(prefix.p2sh, system::wallet::ctx::grs::test.p2sh);
+    BC_REQUIRE_EQUAL(prefix.wif, system::wallet::ctx::grs::test.wif);
+    BC_REQUIRE_EQUAL(prefix.p2w, system::wallet::ctx::grs::test.p2w);
+    BC_REQUIRE_EQUAL(prefix.sp, system::wallet::ctx::grs::test.sp);
+    BC_REQUIRE_EQUAL(prefix.sp_scan, system::wallet::ctx::grs::test.sp_scan);
+    BC_REQUIRE_EQUAL(prefix.sp_spend, system::wallet::ctx::grs::test.sp_spend);
+    BC_REQUIRE_EQUAL(prefix.hd_prefixes(), system::wallet::ctx::grs::test.hd_prefixes());
 }
 
 BC_AUTO_TEST_CASE(parser__parse__prefix_on_testnet4__configured_governs)
 {
     const auto config = write_config("[bitcoin]\nnetwork = testnet4\n[prefix]\nwitness = xx\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     BC_REQUIRE_EQUAL(instance.configured.bitcoin.prefix.p2w, "xx");
-    BC_REQUIRE_EQUAL(instance.configured.bitcoin.prefix.p2kh, system::wallet::ctx::btc::test.p2kh);
+    BC_REQUIRE_EQUAL(instance.configured.bitcoin.prefix.p2kh, system::wallet::ctx::grs::test.p2kh);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__stratum_payout_address__address_coinbase)
 {
-    const auto config = write_config("[stratum_v1]\nconnections = 1\npayout_address = bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const auto config = write_config("[stratum_v1]\nconnections = 1\npayout_address = grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5\n");
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -554,7 +554,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_payout_address__address_coinbase)
 BC_AUTO_TEST_CASE(parser__parse__stratum_invalid_payout_address__largest_address_coinbase)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\npayout_address = bogus\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -565,7 +565,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_invalid_payout_address__largest_address
 BC_AUTO_TEST_CASE(parser__parse__stratum_tag__tagged_coinbase)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\ncoinbase_tag = /x/\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -576,7 +576,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_tag__tagged_coinbase)
 BC_AUTO_TEST_CASE(parser__parse__stratum_configured_coinbase__configured_values)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\n[mine]\ncoinbase_weight = 3000\ncoinbase_sigops = 8\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -587,7 +587,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_configured_coinbase__configured_values)
 BC_AUTO_TEST_CASE(parser__parse__stratum_v2_enabled__largest_address_coinbase)
 {
     const auto config = write_config("[stratum_v2]\nconnections = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -598,7 +598,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_v2_enabled__largest_address_coinbase)
 BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__v2_larger_coinbase)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\n[stratum_v2]\nconnections = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -609,7 +609,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__v2_larger_coinbase)
 BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__v1_larger_coinbase)
 {
     const auto config = write_config("[stratum_v1]\nconnections = 1\ncoinbase_tag = /xyzabcd/\n[stratum_v2]\nconnections = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -619,8 +619,8 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__v1_larger_coinbase)
 
 BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__larger_weight_and_sigops)
 {
-    const auto config = write_config("[stratum_v1]\nconnections = 1\npayout_address = bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\ncoinbase_tag = /abcdefghijklmnopqr/\n[stratum_v2]\nconnections = 1\n");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const auto config = write_config("[stratum_v1]\nconnections = 1\npayout_address = grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5\ncoinbase_tag = /abcdefghijklmnopqr/\n[stratum_v2]\nconnections = 1\n");
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -633,7 +633,7 @@ BC_AUTO_TEST_CASE(parser__parse__stratum_both_enabled__larger_weight_and_sigops)
 BC_AUTO_TEST_CASE(parser__read_envelope__no_store__unchanged)
 {
     const auto config = write_config("");
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
@@ -645,7 +645,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__no_store__unchanged)
 BC_AUTO_TEST_CASE(parser__read_envelope__regtest_store__stored_defaults)
 {
     const auto config = write_config("");
-    const char* create_argv[]{ "bs", "-m", "-n", "regtest", "-c", config.c_str() };
+    const char* create_argv[]{ "gs", "-m", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser creator{ selection::mainnet, pages, pages };
     BC_REQUIRE(creator.parse(6, create_argv, error));
@@ -656,7 +656,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__regtest_store__stored_defaults)
     BC_REQUIRE(!store.create([](auto, auto) {}));
     BC_REQUIRE(!store.close([](auto, auto) {}));
 
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     BC_REQUIRE(instance.configured.bitcoin.network == selection::mainnet);
@@ -678,7 +678,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__regtest_store__stored_defaults)
 BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_snapshot__snapshot_applied)
 {
     const auto config = write_config("");
-    const char* create_argv[]{ "bs", "-m", "-n", "regtest", "-c", config.c_str() };
+    const char* create_argv[]{ "gs", "-m", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser creator{ selection::mainnet, pages, pages };
     BC_REQUIRE(creator.parse(6, create_argv, error));
@@ -692,7 +692,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_snapshot__snapshot_applied
     BC_REQUIRE(!store.close([](auto, auto) {}));
     BC_REQUIRE(test::create(store_path("mainnet") / "flush.lock"));
 
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     instance.read_envelope();
@@ -705,7 +705,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_snapshot__snapshot_applied
 BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_without_snapshot__unchanged)
 {
     const auto config = write_config("");
-    const char* create_argv[]{ "bs", "-m", "-n", "regtest", "-c", config.c_str() };
+    const char* create_argv[]{ "gs", "-m", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser creator{ selection::mainnet, pages, pages };
     BC_REQUIRE(creator.parse(6, create_argv, error));
@@ -717,7 +717,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_without_snapshot__unchange
     BC_REQUIRE(!store.close([](auto, auto) {}));
     BC_REQUIRE(test::create(store_path("mainnet") / "flush.lock"));
 
-    const char* argv[]{ "bs", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-c", config.c_str() };
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(3, argv, error));
     instance.read_envelope();
@@ -729,7 +729,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__flush_locked_without_snapshot__unchange
 BC_AUTO_TEST_CASE(parser__read_envelope__specified_network__stored_defaults_specified_network)
 {
     const auto config = write_config("");
-    const char* create_argv[]{ "bs", "-m", "-n", "regtest", "-c", config.c_str() };
+    const char* create_argv[]{ "gs", "-m", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser creator{ selection::mainnet, pages, pages };
     BC_REQUIRE(creator.parse(6, create_argv, error));
@@ -740,7 +740,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__specified_network__stored_defaults_spec
     BC_REQUIRE(!store.create([](auto, auto) {}));
     BC_REQUIRE(!store.close([](auto, auto) {}));
 
-    const char* argv[]{ "bs", "-n", "testnet4", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "testnet4", "-c", config.c_str() };
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
     instance.read_envelope();
@@ -758,7 +758,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__specified_network__stored_defaults_spec
 BC_AUTO_TEST_CASE(parser__read_envelope__make__unchanged)
 {
     const auto config = write_config("");
-    const char* create_argv[]{ "bs", "-m", "-n", "regtest", "-c", config.c_str() };
+    const char* create_argv[]{ "gs", "-m", "-n", "regtest", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser creator{ selection::mainnet, pages, pages };
     BC_REQUIRE(creator.parse(6, create_argv, error));
@@ -768,7 +768,7 @@ BC_AUTO_TEST_CASE(parser__read_envelope__make__unchanged)
     BC_REQUIRE(!store.create([](auto, auto) {}));
     BC_REQUIRE(!store.close([](auto, auto) {}));
 
-    const char* argv[]{ "bs", "-m", "-n", "testnet4", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-m", "-n", "testnet4", "-c", config.c_str() };
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(6, argv, error));
     instance.read_envelope();
@@ -792,7 +792,7 @@ static void require_portable(const char* name, uint16_t peer,
     uint16_t bitcoind, uint16_t esplora)
 {
     const auto config = write_config(portable);
-    const char* argv[]{ "bs", "-n", name, "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", name, "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     BC_REQUIRE(instance.parse(5, argv, error));
@@ -834,7 +834,7 @@ static const std::string browser
 BC_AUTO_TEST_CASE(parser__parse__browser_policy__expected)
 {
     const auto config = write_config(browser);
-    const char* argv[]{ "bs", "-n", "mainnet", "-c", config.c_str() };
+    const char* argv[]{ "gs", "-n", "mainnet", "-c", config.c_str() };
     std::ostringstream error{};
     server::parser instance{ selection::mainnet, pages, pages };
     const auto parsed = instance.parse(5, argv, error);
@@ -856,7 +856,7 @@ BC_AUTO_TEST_CASE(parser__parse__browser_policy__expected)
 
 BC_AUTO_TEST_CASE(parser__parse__portable_mainnet__mainnet_ports)
 {
-    require_portable("mainnet", 8333, 8280, 8780);
+    require_portable("mainnet", 1331, 8280, 8780);
 }
 
 BC_AUTO_TEST_CASE(parser__parse__portable_testnet4__testnet4_ports)
@@ -866,7 +866,7 @@ BC_AUTO_TEST_CASE(parser__parse__portable_testnet4__testnet4_ports)
 
 BC_AUTO_TEST_CASE(parser__parse__portable_regtest__regtest_ports)
 {
-    require_portable("regtest", 18444, 28280, 28780);
+    require_portable("regtest", 18888, 28280, 28780);
 }
 
 BC_AUTO_TEST_SUITE_END()

@@ -6,7 +6,7 @@ writes them through ODBC. The feed has no snapshot and no replay, so the
 proxy records each of its connections to the feed (feed_session): what
 happened between two of them is missing.
 
-    bs-accounting-proxy proxy.toml
+    gs-accounting-proxy proxy.toml
 """
 
 from __future__ import annotations

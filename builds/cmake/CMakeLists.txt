@@ -528,7 +528,7 @@ if ( with-console )
       VERSION ${PROJECT_VERSION}
       SOVERSION ${PROJECT_VERSION_MAJOR}
       EXPORT_NAME server
-      OUTPUT_NAME bs
+      OUTPUT_NAME gs
   )
 endif()
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Fault-test store and pool recovery of bs on regtest: kills and disk full.
+Fault-test store and pool recovery of gs on regtest: kills and disk full.
 
-Source: bs (the built console executable), run under gdb.
+Source: gs (the built console executable), run under gdb.
 Output: pass/fail per case, nonzero exit on any failure.
 
 Run from the repository root (Linux only):
-  python3 tools/fault_tests.py <bs> [case ...]
+  python3 tools/fault_tests.py <gs> [case ...]
 
 A peer node holds the chain and a subject node syncs from it. The subject runs
 as a gdb inferior, so a case can kill it at a function (a breakpoint armed at
@@ -60,7 +60,7 @@ SUBJECT = 20
 PEER = 30
 PEER_P2P = 18464
 
-# Mounted store size of the subject, the disk space bs keeps free, the space
+# Mounted store size of the subject, the disk space gs keeps free, the space
 # left above it to fill a disk, and the space left to fail a store copy.
 DISK_SIZE = "2G"
 HEADROOM = 1 << 28
@@ -121,7 +121,7 @@ BREAKS = {
 }
 
 # Each breakpoint stops only when armed: the arm file names its pattern and
-# the number of hits to pass first. A stop prints a backtrace and kills bs.
+# the number of hits to pass first. A stop prints a backtrace and kills gs.
 GDB_SCRIPT = """
 import gdb, os
 gdb.execute("set pagination off")
@@ -227,10 +227,10 @@ def rpc(port, method, *params, timeout=120):
 # ── node ────────────────────────────────────────────────────────────────────
 
 class Node:
-    """A bs process and its folder, the subject run as a gdb inferior."""
+    """A gs process and its folder, the subject run as a gdb inferior."""
 
-    def __init__(self, bs, folder, name, offset, network, debug):
-        self.bs = bs
+    def __init__(self, gs, folder, name, offset, network, debug):
+        self.gs = gs
         self.folder = folder
         self.name = name
         self.port = BITCOIND + offset
@@ -239,7 +239,7 @@ class Node:
         self.mark = 0
         self.log = os.path.join(folder, "run.stdout")
         self.arm_file = os.path.join(folder, "arm")
-        self.config = os.path.join(folder, "bs.cfg")
+        self.config = os.path.join(folder, "gs.cfg")
         with open(self.config, "w") as file:
             file.write(CONFIG.format(folder=folder, bitcoind=self.port,
                 admin=ADMIN + offset, native=NATIVE + offset,
@@ -261,7 +261,7 @@ class Node:
         return self.process is not None and self.process.poll() is None
 
     def pid(self):
-        """The bs process id, the child of gdb when debugged."""
+        """The gs process id, the child of gdb when debugged."""
         if not self.debug:
             return self.process.pid
 
@@ -277,14 +277,14 @@ class Node:
         return None
 
     def launch(self, arm=None):
-        """Start bs (armed for a kill if given), waiting for rpc."""
+        """Start gs (armed for a kill if given), waiting for rpc."""
         check(not self.running(), self.name, "already running")
         if os.path.exists(self.arm_file):
             os.remove(self.arm_file)
         if arm:
             self.arm(*arm)
 
-        command = [self.bs, "--config", self.config, "--net", "regtest",
+        command = [self.gs, "--config", self.config, "--net", "regtest",
             "--accept"]
         if self.debug:
             script = os.path.join(self.folder, "gdb.py")
@@ -323,7 +323,7 @@ class Node:
         self.process.stdin.flush()
 
     def close(self):
-        """Close bs gracefully (interrupt, then the exit prompt)."""
+        """Close gs gracefully (interrupt, then the exit prompt)."""
         if not self.running():
             return
 
@@ -331,7 +331,7 @@ class Node:
         check(self.wait_text("== shutdown ==", CLOSE_SECONDS), self.name,
             "did not close:\n" + tail(self.text()))
 
-        # bs waits at "Press <enter> to exit..." after shutdown.
+        # gs waits at "Press <enter> to exit..." after shutdown.
         try:
             self.process.communicate(b"\n", timeout=30)
         except subprocess.TimeoutExpired:
@@ -339,7 +339,7 @@ class Node:
             raise Failure("{}: did not exit after shutdown".format(self.name))
 
     def kill(self):
-        """SIGKILL bs, leaving its store flush locked."""
+        """SIGKILL gs, leaving its store flush locked."""
         os.kill(self.pid(), signal.SIGKILL)
         self.process.communicate(timeout=60)
 
@@ -598,7 +598,7 @@ def from_template(template):
 class Harness:
     """The peer and subject nodes, the disk and the spendable coins."""
 
-    def __init__(self, bs, root, disk, txs, seed):
+    def __init__(self, gs, root, disk, txs, seed):
         self.disk = disk
         self.txs = txs
         self.seed = seed
@@ -610,8 +610,8 @@ class Harness:
         subject = os.path.join(disk or root, "subject")
         os.makedirs(peer)
         os.makedirs(subject)
-        self.peer = Node(bs, peer, "peer", PEER, PEERING, False)
-        self.subject = Node(bs, subject, "subject", SUBJECT, SUBJECTING,
+        self.peer = Node(gs, peer, "peer", PEER, PEERING, False)
+        self.subject = Node(gs, subject, "subject", SUBJECT, SUBJECTING,
             True)
 
     # chain
@@ -989,7 +989,7 @@ def unmount(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    parser.add_argument("bs", help="bs executable")
+    parser.add_argument("gs", help="gs executable")
     parser.add_argument("cases", nargs="*", default=CASES,
         help="cases to run, of: " + ", ".join(CASES))
     parser.add_argument("--txs", type=int, default=1500,
@@ -1013,7 +1013,7 @@ def main():
 
     cases = [name for name in options.cases if not
         (options.skip_disk_full and name.startswith("df_"))]
-    root = tempfile.mkdtemp(prefix="bs-faults-")
+    root = tempfile.mkdtemp(prefix="gs-faults-")
     disk = options.disk
     mounted = None
     if disk is None and not options.skip_disk_full:
@@ -1023,7 +1023,7 @@ def main():
     failed = []
     harness = None
     try:
-        harness = Harness(os.path.abspath(options.bs), root, disk,
+        harness = Harness(os.path.abspath(options.gs), root, disk,
             options.txs, options.seed)
         harness.peer.launch()
         harness.mine_peer(COINBASE_MATURITY + 10)

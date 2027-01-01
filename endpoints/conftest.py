@@ -325,7 +325,7 @@ def pytest_addoption(parser):
              "(default: 32)"
     )
     parser.addoption(
-        "--bs-pid",
+        "--gs-pid",
         action="store",
         default=None,
         help="Server process id, when it runs on this host: enables the "
@@ -745,7 +745,7 @@ def robust_env(request):
     names = [n.strip() for n in option("--robust-services").split(",")
              if n.strip()]
     services = [known[name] for name in names]
-    pid = option("--bs-pid")
+    pid = option("--gs-pid")
     return Environment(
         services=services,
         local=all(s.host in ("localhost", "127.0.0.1", "::1")

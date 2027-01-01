@@ -667,12 +667,12 @@ def test_metrics_confirmed_height(admin_config: dict, metrics: list[dict]):
     height = next(top["height"] for top in tops
         if top.get("chain") == "confirmed")
     deadline = time.monotonic() + _CYCLE_SECONDS
-    while _value(metrics, "bs_confirmed_height") < height and \
+    while _value(metrics, "gs_confirmed_height") < height and \
             time.monotonic() < deadline:
         time.sleep(0.5)
         metrics = get(admin_config, "/v1/metrics?format=json").json()
-    assert height <= _value(metrics, "bs_confirmed_height") <= height + 1
-    assert _value(metrics, "bs_candidate_height") >= height
+    assert height <= _value(metrics, "gs_confirmed_height") <= height + 1
+    assert _value(metrics, "gs_candidate_height") >= height
 
 
 def test_metrics_counters_do_not_decrease(admin_config: dict,
@@ -708,8 +708,8 @@ def test_metrics_subscribe(sockets, metrics: list[dict]):
 
 def test_metrics_count_found_block(feed: Socket, metrics, rig: Miner):
     """The counters of the mining pool follow a block that is found."""
-    names = ("bs_block_found_total", "bs_rig_registered_total",
-             "bs_block_organized_total")
+    names = ("gs_block_found_total", "gs_rig_registered_total",
+             "gs_block_organized_total")
 
     def collected() -> list[float]:
         """The counters of the next snapshot."""

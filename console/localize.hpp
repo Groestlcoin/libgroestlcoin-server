@@ -22,14 +22,14 @@
 /// Localizable messages.
 
 // Windows
-#define BS_WINDOW_TITLE  L"Libbitcoin Server"
+#define BS_WINDOW_TITLE  L"Groestlcoin Server"
 #define BS_WINDOW_TEXT   L"Flushing tables..."
-#define BS_SERVICE_TITLE L"Libbitcoin Server"
-#define BS_SERVICE_TEXT  L"Full node bitcoin server."
+#define BS_SERVICE_TITLE L"Groestlcoin Server"
+#define BS_SERVICE_TEXT  L"Full node Groestlcoin server."
 
 // Posix
-#define BS_SERVICE_LABEL "org.libbitcoin.bs"
-#define BS_SERVICE_DESCRIPTION "Full node bitcoin server."
+#define BS_SERVICE_LABEL "org.groestlcoin.gs"
+#define BS_SERVICE_DESCRIPTION "Full node Groestlcoin server."
 
 #define BS_OPERATION_INTERRUPT \
     "Press CTRL-C to cancel operation."
@@ -92,7 +92,7 @@
 #define BS_SETTINGS_MESSAGE \
     "These are the configuration settings that can be set."
 #define BS_DETAIL_MESSAGE \
-    "Runs a full node bitcoin server."
+    "Runs a full node Groestlcoin server."
 
 // --initchain
 #define BS_INITIALIZING_CHAIN \

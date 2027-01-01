@@ -13,9 +13,9 @@ services:
     stop_grace_period: 5m30s
     environment:
       # Serve an explanation on the app's web port if the CPU is unsupported.
-      BS_UNSUPPORTED_PORT: "8080"
+      GS_UNSUPPORTED_PORT: "8080"
     ports:
       - "8334:8334"
       - "8187:8180"
     volumes:
-      - ${APP_DATA_DIR}/data/bs:/data
+      - ${APP_DATA_DIR}/data/gs:/data

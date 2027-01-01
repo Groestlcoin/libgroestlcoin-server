@@ -2,7 +2,7 @@
 """
 Check that every metric the dashboard queries is served by a node.
 
-Source: bs.json (this directory) and the metrics of a running node, read from
+Source: gs.json (this directory) and the metrics of a running node, read from
 its admin binding or from a saved copy of /v1/metrics.
 Output: each queried metric the node does not serve, nonzero exit if any.
 
@@ -20,8 +20,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-DASHBOARD = Path(__file__).with_name("bs.json")
-METRIC = re.compile(r"\b(?:bs|process)_[a-z0-9_]+\b")
+DASHBOARD = Path(__file__).with_name("gs.json")
+METRIC = re.compile(r"\b(?:gs|process)_[a-z0-9_]+\b")
 SUFFIXES = ("_bucket", "_sum", "_count")
 
 

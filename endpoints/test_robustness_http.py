@@ -13,7 +13,7 @@ returned is not the subject here.
 
 Run with:
     pytest test_robustness_http.py
-    pytest test_robustness_http.py --bs-pid=$(pgrep -x bs) -k native
+    pytest test_robustness_http.py --gs-pid=$(pgrep -x gs) -k native
 """
 
 from __future__ import annotations
@@ -83,11 +83,11 @@ RETAINED_KB = 64 * 1024
 def test_connect_and_close_releases_memory(svc, robust_env):
     """
     Connections closed before a first request (before the handshake of their
-    protocol) are released, their memory with them. Requires --bs-pid.
+    protocol) are released, their memory with them. Requires --gs-pid.
     """
     process = robust_env.process
     if process is None:
-        pytest.skip("server memory not observable (--bs-pid)")
+        pytest.skip("server memory not observable (--gs-pid)")
 
     def cycle(count: int):
         for _ in range(count):

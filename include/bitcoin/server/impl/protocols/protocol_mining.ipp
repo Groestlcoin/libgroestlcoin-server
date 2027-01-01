@@ -123,7 +123,7 @@ share_outcome CLASS::to_outcome(rig& rig, const job& job,
     {
         version,
         held.previous,
-        coinbase_root(bitcoin_hash(coinbase), held.branch),
+        coinbase_root(sha256_hash(coinbase), held.branch),
         timestamp,
         work_required(held.context, job.timestamp, bitcoin),
         nonce

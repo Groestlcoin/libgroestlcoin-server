@@ -22,7 +22,7 @@ import logging
 from datetime import datetime, timezone
 from typing import NamedTuple
 
-log = logging.getLogger("bs_accounting")
+log = logging.getLogger("gs_accounting")
 
 # Events of the proxy itself, queued with those of the feed so that every
 # write is in the order it happened.

@@ -36,8 +36,7 @@ const auto header9 = encode_base16(test::header9_data);
 
 std::string block_hash_hex(const data_chunk& wire) NOEXCEPT
 {
-    return encode_hash(bitcoin_hash(chain::header::serialized_size(),
-        wire.data()));
+    return encode_hash(chain::header{ data_slice(wire) }.hash());
 }
 
 } // namespace
@@ -571,7 +570,7 @@ BC_AUTO_TEST_CASE(bitcoind_rest__spenttxouts_json__block13__prevouts_per_tx)
     BC_REQUIRE_EQUAL(as_text(result.at(1).at(0).at("scriptPubKey").at("hex")), encode_base16(spent3().script().to_data(false)));
     BC_REQUIRE_EQUAL(result.at(2).at(0).at("value").to_number<double>(), 9 / 100'000'000.0);
     BC_REQUIRE_EQUAL(as_text(result.at(2).at(0).at("scriptPubKey").at("hex")), encode_base16(spent13().script().to_data(false)));
-    BC_REQUIRE_EQUAL(as_text(result.at(2).at(0).at("scriptPubKey").at("address")), "1BaMPFdqMUQ46BV8iRcwbVfsam57oBLMM");
+    BC_REQUIRE_EQUAL(as_text(result.at(2).at(0).at("scriptPubKey").at("address")), "FVMHoHz1Pr9wVhCc1pR6Q7HzXk32kN8yGQ");
 }
 
 BC_AUTO_TEST_SUITE_END()

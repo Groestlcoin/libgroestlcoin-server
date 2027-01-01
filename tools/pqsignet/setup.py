@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Create the signet root: challenge key, miner key, node.cfg and bx.cfg.
+"""Create the signet root: challenge key, miner key, node.cfg and gx.cfg.
 
     setup.py <root> [host]
 
-Needs bx in PATH (or BX). Refuses to overwrite a root.
+Needs gx in PATH (or GX). Refuses to overwrite a root.
 """
 import os
 import socket
@@ -13,7 +13,7 @@ import lib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-BX_CFG = """[bitcoin]
+GX_CFG = """[bitcoin]
 network = signet
 
 [forks]
@@ -45,14 +45,14 @@ def setup(root: str, host: str) -> None:
     public = {}
     secret = {}
     for name in ("challenge", "miner"):
-        secret[name] = lib.bx("ec-new", stdin=lib.random(32), config=False)
-        public[name] = lib.bx("ec-to-public", stdin=secret[name], config=False)
+        secret[name] = lib.gx("ec-new", stdin=lib.random(32), config=False)
+        public[name] = lib.gx("ec-to-public", stdin=secret[name], config=False)
         write(os.path.join(keys, f"{name}.secret"), secret[name] + "\n", 0o600)
         write(os.path.join(keys, f"{name}.public"), public[name] + "\n", 0o644)
 
-    wif = lib.bx("ec-to-wif", "-n", "signet", stdin=secret["challenge"],
+    wif = lib.gx("ec-to-wif", "-n", "signet", stdin=secret["challenge"],
                  config=False)
-    address = lib.bx("ec-to-witness", "-n", "signet", stdin=public["miner"],
+    address = lib.gx("ec-to-witness", "-n", "signet", stdin=public["miner"],
                      config=False)
     write(os.path.join(keys, "miner.address"), address + "\n", 0o644)
 
@@ -62,12 +62,12 @@ def setup(root: str, host: str) -> None:
                         ("@WIF@", wif), ("@HOST@", host)):
         text = text.replace(name, value)
     write(config, text, 0o600)
-    write(os.path.join(root, "bx.cfg"), BX_CFG, 0o644)
+    write(os.path.join(root, "gx.cfg"), GX_CFG, 0o644)
 
     print(f"root:      {root}")
     print(f"challenge: [{public['challenge']}] checksig")
     print(f"miner:     {address}")
-    print(f"start:     bs -c {config}")
+    print(f"start:     gs -c {config}")
 
 
 if __name__ == "__main__":

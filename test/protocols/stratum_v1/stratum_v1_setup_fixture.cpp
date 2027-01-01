@@ -239,7 +239,7 @@ stratum_v1_setup_fixture::mined stratum_v1_setup_fixture::mine(
 
     data_chunk coinbase{};
     decode_base16(coinbase, text(2) + extranonce1_ + extranonce2 + text(3));
-    const auto root = server::coinbase_root(bitcoin_hash(coinbase), branch);
+    const auto root = server::coinbase_root(sha256_hash(coinbase), branch);
     const auto target = chain::compact::expand(word(6));
 
     for (uint32_t nonce{}; nonce < max_uint32; ++nonce)

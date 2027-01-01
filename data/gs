@@ -1,7 +1,7 @@
 #
-#  Command-line completion for bs.
+#  Command-line completion for gs.
 #
-_bs()
+_gs()
 {
     local current="${COMP_WORDS[COMP_CWORD]}"
 
@@ -28,4 +28,4 @@ _bs()
         COMPREPLY=( `compgen -W "$options" -- "$current"` )
     fi
 }
-complete -o default -F _bs bs
+complete -o default -F _gs gs

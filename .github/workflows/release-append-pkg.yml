@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -37,7 +37,7 @@ on:
         description: >
           Base reverse-DNS identifier (arch/slug or full stem are appended).
         type: string
-        default: 'org.libbitcoin.server.macos'
+        default: 'org.libgroestlcoin.server.macos'
         required: false
 
       install-dir:
@@ -89,7 +89,7 @@ on:
         description: >
           Base reverse-DNS identifier (arch/slug or full stem are appended).
         type: string
-        default: 'org.libbitcoin.server.macos'
+        default: 'org.libgroestlcoin.server.macos'
         required: false
 
       install-dir:
@@ -135,7 +135,7 @@ jobs:
       - name: Download and stage release release assets
         shell: bash
         env:
-          BINARY_NAME: 'bs'
+          BINARY_NAME: 'gs'
           PATTERN: '*-macos-*'
           TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
@@ -225,11 +225,11 @@ jobs:
       output-name: ${{ inputs.intermediate-artifact-name }}-pkgs
       # compute parameters
       version: ${{ needs.stage.outputs.version }}
-      binary-name: 'bs'
+      binary-name: 'gs'
       identifier-prefix: ${{ inputs.identifier-prefix }}
       install-dir: ${{ inputs.install-dir }}
       install-location: ${{ inputs.install-location }}
-      stem-prefix: 'bs-macos'
+      stem-prefix: 'gs-macos'
       # workflow manipulation
       runner: ${{ inputs.macos-task-runner }}
 

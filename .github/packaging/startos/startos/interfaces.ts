@@ -10,7 +10,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const ui = sdk.createInterface(effects, {
     name: i18n('Web UI'),
     id: 'ui',
-    description: i18n('The management console of Bitcoin Server'),
+    description: i18n('The management console of Groestlcoin Server'),
     type: 'ui',
     masked: false,
     schemeOverride: null,
@@ -27,7 +27,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const explorer = sdk.createInterface(effects, {
     name: i18n('Block Explorer'),
     id: 'explorer',
-    description: i18n('The block explorer of Bitcoin Server'),
+    description: i18n('The block explorer of Groestlcoin Server'),
     type: 'ui',
     masked: false,
     schemeOverride: null,
@@ -48,7 +48,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     name: i18n('Peer'),
     id: 'peer',
     description: i18n(
-      'Listens for incoming connections from peers on the bitcoin network',
+      'Listens for incoming connections from peers on the Groestlcoin network',
     ),
     type: 'p2p',
     masked: false,

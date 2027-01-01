@@ -162,7 +162,7 @@ BC_AUTO_TEST_CASE(esplora__address_txs_mempool__undecodable__bad_request)
 
 BC_AUTO_TEST_CASE(esplora__address__payment_address__echoed_unfunded)
 {
-    const std::string address{ "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" };
+    const std::string address{ "FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR" };
     const auto response = get_json("/address/" + address);
     BC_REQUIRE(response.is_object());
     BC_REQUIRE_EQUAL(response.as_object().at("address").as_string(), address);

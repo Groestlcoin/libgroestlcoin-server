@@ -87,8 +87,8 @@ BC_FIXTURE_TEST_SUITE(statsd_protocol_tests, statsd_setup_fixture)
 
 BC_AUTO_TEST_CASE(statsd__push__loopback_client__gauges_received)
 {
-    const auto datagrams = receive_until("bs.confirmed_height:9|g");
-    BC_REQUIRE(datagrams.back().find("bs.confirmed_height:9|g") != std::string::npos);
+    const auto datagrams = receive_until("gs.confirmed_height:9|g");
+    BC_REQUIRE(datagrams.back().find("gs.confirmed_height:9|g") != std::string::npos);
     BC_REQUIRE_LE(datagrams.front().size(), server::statsd::maximum_datagram);
 }
 

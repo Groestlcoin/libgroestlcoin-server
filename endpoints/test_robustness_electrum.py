@@ -13,7 +13,7 @@ still answer, the connection was released and no thread is pegged.
 
 Run with:
     pytest test_robustness_electrum.py
-    pytest test_robustness_electrum.py --bs-pid=$(pgrep -x bs)
+    pytest test_robustness_electrum.py --gs-pid=$(pgrep -x gs)
 """
 
 from __future__ import annotations

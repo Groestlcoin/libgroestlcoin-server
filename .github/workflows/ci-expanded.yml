@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -11,28 +11,28 @@ on:
   workflow_dispatch:
     inputs:
       ref-database:
-        description: "libbitcoin-database branch, tag, or commit."
+        description: "libgroestlcoin-database branch, tag, or commit."
         required: false
         type: string
       ref-network:
-        description: "libbitcoin-network branch, tag, or commit."
+        description: "libgroestlcoin-network branch, tag, or commit."
         required: false
         type: string
       ref-node:
-        description: "libbitcoin-node branch, tag, or commit."
+        description: "libgroestlcoin-node branch, tag, or commit."
         required: false
         type: string
       ref-server:
-        description: "libbitcoin-server branch, tag, or commit."
+        description: "libgroestlcoin-server branch, tag, or commit."
         required: false
         type: string
       ref-system:
-        description: "libbitcoin-system branch, tag, or commit."
+        description: "libgroestlcoin-system branch, tag, or commit."
         required: false
         type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.repository_owner == 'libbitcoin' && (github.event.pull_request.number || github.run_id) || github.ref }}
+  group: ${{ github.workflow }}-${{ github.repository_owner == 'Groestlcoin' && (github.event.pull_request.number || github.run_id) || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      CONCURRENCY_GROUP: ${{ github.workflow }}-${{ github.repository_owner == 'libbitcoin' && (github.event.pull_request.number || github.run_id) || github.ref }}
+      CONCURRENCY_GROUP: ${{ github.workflow }}-${{ github.repository_owner == 'Groestlcoin' && (github.event.pull_request.number || github.run_id) || github.ref }}
 
     steps:
         - name: state
@@ -129,12 +129,12 @@ jobs:
 
             if [[ -z "${REF}" ]]; then
               echo "${REPO}=${FALLBACK}" >> "$GITHUB_OUTPUT"
-              echo "libbitcoin-${REPO} (default) ${FALLBACK}" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "libgroestlcoin-${REPO} (default) ${FALLBACK}" | tee -a "$GITHUB_STEP_SUMMARY"
               return
             fi
 
             local REFS SHA
-            REFS=$(git ls-remote "https://github.com/${OWNER}/libbitcoin-${REPO}" \
+            REFS=$(git ls-remote "https://github.com/${OWNER}/libgroestlcoin-${REPO}" \
               "refs/heads/${REF}" "refs/tags/${REF}" "refs/tags/${REF}^{}" 2>/dev/null || true)
 
             SHA=$(echo "${REFS}" | awk '/\^\{\}$/ { print $1 }')
@@ -144,13 +144,13 @@ jobs:
               if [[ "${REF}" =~ ^[0-9a-f]{7,40}$ ]]; then
                 SHA="${REF}"
               else
-                echo "::error::libbitcoin-${REPO} has no branch, tag, or commit '${REF}'."
+                echo "::error::libgroestlcoin-${REPO} has no branch, tag, or commit '${REF}'."
                 exit 1
               fi
             fi
 
             echo "${REPO}=${SHA}" >> "$GITHUB_OUTPUT"
-            echo "libbitcoin-${REPO} ${REF} → ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "libgroestlcoin-${REPO} ${REF} → ${SHA}" | tee -a "$GITHUB_STEP_SUMMARY"
           }
 
           resolve_one database  "${REF_database}" "${FB_DEPS}"
@@ -592,80 +592,80 @@ jobs:
       QEMU_LD_PREFIX: "${{ matrix.host && format('/usr/{0}', matrix.host) || '' }}"
 
     steps:
-      - name: Checkout repository [libbitcoin-system]
-        id: checkout-libbitcoin-system
+      - name: Checkout repository [libgroestlcoin-system]
+        id: checkout-libgroestlcoin-system
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-system'
+          path: 'libgroestlcoin-system'
           ref: ${{ needs.resolve.outputs.sha-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
-      - name: Checkout repository [libbitcoin-system] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-system] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-system.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-system.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-system"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-system"
 
-      - name: Checkout repository [libbitcoin-database]
-        id: checkout-libbitcoin-database
+      - name: Checkout repository [libgroestlcoin-database]
+        id: checkout-libgroestlcoin-database
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-database'
+          path: 'libgroestlcoin-database'
           ref: ${{ needs.resolve.outputs.sha-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout repository [libbitcoin-database] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-database] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-database.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-database.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-database"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-database"
 
-      - name: Checkout repository [libbitcoin-network]
-        id: checkout-libbitcoin-network
+      - name: Checkout repository [libgroestlcoin-network]
+        id: checkout-libgroestlcoin-network
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-network'
+          path: 'libgroestlcoin-network'
           ref: ${{ needs.resolve.outputs.sha-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout repository [libbitcoin-network] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-network] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-network.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-network.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-network"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-network"
 
-      - name: Checkout repository [libbitcoin-node]
-        id: checkout-libbitcoin-node
+      - name: Checkout repository [libgroestlcoin-node]
+        id: checkout-libgroestlcoin-node
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-node'
+          path: 'libgroestlcoin-node'
           ref: ${{ needs.resolve.outputs.sha-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout repository [libbitcoin-node] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-node] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-node.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-node.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-node"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-node"
 
-      - name: Checkout repository [libbitcoin-server]
-        id: checkout-libbitcoin-server
+      - name: Checkout repository [libgroestlcoin-server]
+        id: checkout-libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
           ref: ${{ needs.resolve.outputs.sha-server }}
           repository: ${{ github.repository }}
 
@@ -761,7 +761,7 @@ jobs:
 
       - name: Execute installation - dependencies
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }}'
           CXXFLAGS: '${{ matrix.flags }}'
@@ -783,14 +783,14 @@ jobs:
       - name: Inventory potential intermediate state
         continue-on-error: true
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           du -h
           ls -lahR
 
       - name: Execute installation - target
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
           CXXFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
@@ -813,7 +813,7 @@ jobs:
       - name: Execute tests [cross]
         if: ${{ matrix.host && !contains(matrix.options, '--build-skip-test') }}
         shell: bash
-        working-directory: 'libbitcoin-server/obj/builds/gnu'
+        working-directory: 'libgroestlcoin-server/obj/builds/gnu'
         run: >
           ./test/libbitcoin-server-test
           --log_level=test_suite
@@ -825,15 +825,15 @@ jobs:
       - name: Coverage calculation
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           lcov --ignore-errors version,gcov,mismatch,mismatch --directory . --capture --output-file coverage.info
-          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libbitcoin-server/include/*" "${{ github.workspace }}/libbitcoin-server/src/*" --output-file coverage.info
+          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libgroestlcoin-server/include/*" "${{ github.workspace }}/libgroestlcoin-server/src/*" --output-file coverage.info
 
       - name: Coveralls.io upload
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -847,50 +847,50 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          if [[ -e "libbitcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-system/obj/Testing/Temporary/LastTest.log" libbitcoin-system-LastTest.errors
+          if [[ -e "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" libgroestlcoin-system-LastTest.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test-suite.log" ]]; then
-            cp "libbitcoin-system/obj/test-suite.log" libbitcoin-system-test-suite.errors
+          if [[ -e "libgroestlcoin-system/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-system/obj/test-suite.log" libgroestlcoin-system-test-suite.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test.log" ]]; then
-            cp "libbitcoin-system/obj/test.log" libbitcoin-system-test.errors
+          if [[ -e "libgroestlcoin-system/obj/test.log" ]]; then
+            cp "libgroestlcoin-system/obj/test.log" libgroestlcoin-system-test.errors
           fi
-          if [[ -e "libbitcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-database/obj/Testing/Temporary/LastTest.log" libbitcoin-database-LastTest.errors
+          if [[ -e "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" libgroestlcoin-database-LastTest.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test-suite.log" ]]; then
-            cp "libbitcoin-database/obj/test-suite.log" libbitcoin-database-test-suite.errors
+          if [[ -e "libgroestlcoin-database/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-database/obj/test-suite.log" libgroestlcoin-database-test-suite.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test.log" ]]; then
-            cp "libbitcoin-database/obj/test.log" libbitcoin-database-test.errors
+          if [[ -e "libgroestlcoin-database/obj/test.log" ]]; then
+            cp "libgroestlcoin-database/obj/test.log" libgroestlcoin-database-test.errors
           fi
-          if [[ -e "libbitcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-network/obj/Testing/Temporary/LastTest.log" libbitcoin-network-LastTest.errors
+          if [[ -e "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" libgroestlcoin-network-LastTest.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test-suite.log" ]]; then
-            cp "libbitcoin-network/obj/test-suite.log" libbitcoin-network-test-suite.errors
+          if [[ -e "libgroestlcoin-network/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-network/obj/test-suite.log" libgroestlcoin-network-test-suite.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test.log" ]]; then
-            cp "libbitcoin-network/obj/test.log" libbitcoin-network-test.errors
+          if [[ -e "libgroestlcoin-network/obj/test.log" ]]; then
+            cp "libgroestlcoin-network/obj/test.log" libgroestlcoin-network-test.errors
           fi
-          if [[ -e "libbitcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-node/obj/Testing/Temporary/LastTest.log" libbitcoin-node-LastTest.errors
+          if [[ -e "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" libgroestlcoin-node-LastTest.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test-suite.log" ]]; then
-            cp "libbitcoin-node/obj/test-suite.log" libbitcoin-node-test-suite.errors
+          if [[ -e "libgroestlcoin-node/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-node/obj/test-suite.log" libgroestlcoin-node-test-suite.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test.log" ]]; then
-            cp "libbitcoin-node/obj/test.log" libbitcoin-node-test.errors
+          if [[ -e "libgroestlcoin-node/obj/test.log" ]]; then
+            cp "libgroestlcoin-node/obj/test.log" libgroestlcoin-node-test.errors
           fi
-          if [[ -e "libbitcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-server/obj/Testing/Temporary/LastTest.log" libbitcoin-server-LastTest.errors
+          if [[ -e "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" libgroestlcoin-server-LastTest.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test-suite.log" ]]; then
-            cp "libbitcoin-server/obj/test-suite.log" libbitcoin-server-test-suite.errors
+          if [[ -e "libgroestlcoin-server/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-server/obj/test-suite.log" libgroestlcoin-server-test-suite.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test.log" ]]; then
-            cp "libbitcoin-server/obj/test.log" libbitcoin-server-test.errors
+          if [[ -e "libgroestlcoin-server/obj/test.log" ]]; then
+            cp "libgroestlcoin-server/obj/test.log" libgroestlcoin-server-test.errors
           fi
 
       - name: Test artifact upload
@@ -937,80 +937,80 @@ jobs:
         run: |
           apk add --no-cache bash git build-base autoconf automake libtool pkgconf linux-headers ${{ matrix.package || '' }}
 
-      - name: Checkout repository [libbitcoin-system]
-        id: checkout-libbitcoin-system
+      - name: Checkout repository [libgroestlcoin-system]
+        id: checkout-libgroestlcoin-system
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-system'
+          path: 'libgroestlcoin-system'
           ref: ${{ needs.resolve.outputs.sha-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
-      - name: Checkout repository [libbitcoin-system] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-system] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-system.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-system.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-system"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-system"
 
-      - name: Checkout repository [libbitcoin-database]
-        id: checkout-libbitcoin-database
+      - name: Checkout repository [libgroestlcoin-database]
+        id: checkout-libgroestlcoin-database
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-database'
+          path: 'libgroestlcoin-database'
           ref: ${{ needs.resolve.outputs.sha-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout repository [libbitcoin-database] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-database] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-database.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-database.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-database"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-database"
 
-      - name: Checkout repository [libbitcoin-network]
-        id: checkout-libbitcoin-network
+      - name: Checkout repository [libgroestlcoin-network]
+        id: checkout-libgroestlcoin-network
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-network'
+          path: 'libgroestlcoin-network'
           ref: ${{ needs.resolve.outputs.sha-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout repository [libbitcoin-network] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-network] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-network.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-network.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-network"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-network"
 
-      - name: Checkout repository [libbitcoin-node]
-        id: checkout-libbitcoin-node
+      - name: Checkout repository [libgroestlcoin-node]
+        id: checkout-libgroestlcoin-node
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-node'
+          path: 'libgroestlcoin-node'
           ref: ${{ needs.resolve.outputs.sha-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout repository [libbitcoin-node] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-node] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-node.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-node.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-node"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-node"
 
-      - name: Checkout repository [libbitcoin-server]
-        id: checkout-libbitcoin-server
+      - name: Checkout repository [libgroestlcoin-server]
+        id: checkout-libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
           ref: ${{ needs.resolve.outputs.sha-server }}
           repository: ${{ github.repository }}
       - name: Environmental Computation
@@ -1030,7 +1030,7 @@ jobs:
 
       - name: Execute installation - dependencies
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }}'
           CXXFLAGS: '${{ matrix.flags }}'
@@ -1050,14 +1050,14 @@ jobs:
       - name: Inventory potential intermediate state
         continue-on-error: true
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           du -h
           ls -lahR
 
       - name: Execute installation - target
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
           CXXFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
@@ -1078,15 +1078,15 @@ jobs:
       - name: Coverage calculation
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           lcov --ignore-errors version,gcov,mismatch,mismatch --directory . --capture --output-file coverage.info
-          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libbitcoin-server/include/*" "${{ github.workspace }}/libbitcoin-server/src/*" --output-file coverage.info
+          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libgroestlcoin-server/include/*" "${{ github.workspace }}/libgroestlcoin-server/src/*" --output-file coverage.info
 
       - name: Coveralls.io upload
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -1100,50 +1100,50 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          if [[ -e "libbitcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-system/obj/Testing/Temporary/LastTest.log" libbitcoin-system-LastTest.errors
+          if [[ -e "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" libgroestlcoin-system-LastTest.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test-suite.log" ]]; then
-            cp "libbitcoin-system/obj/test-suite.log" libbitcoin-system-test-suite.errors
+          if [[ -e "libgroestlcoin-system/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-system/obj/test-suite.log" libgroestlcoin-system-test-suite.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test.log" ]]; then
-            cp "libbitcoin-system/obj/test.log" libbitcoin-system-test.errors
+          if [[ -e "libgroestlcoin-system/obj/test.log" ]]; then
+            cp "libgroestlcoin-system/obj/test.log" libgroestlcoin-system-test.errors
           fi
-          if [[ -e "libbitcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-database/obj/Testing/Temporary/LastTest.log" libbitcoin-database-LastTest.errors
+          if [[ -e "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" libgroestlcoin-database-LastTest.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test-suite.log" ]]; then
-            cp "libbitcoin-database/obj/test-suite.log" libbitcoin-database-test-suite.errors
+          if [[ -e "libgroestlcoin-database/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-database/obj/test-suite.log" libgroestlcoin-database-test-suite.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test.log" ]]; then
-            cp "libbitcoin-database/obj/test.log" libbitcoin-database-test.errors
+          if [[ -e "libgroestlcoin-database/obj/test.log" ]]; then
+            cp "libgroestlcoin-database/obj/test.log" libgroestlcoin-database-test.errors
           fi
-          if [[ -e "libbitcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-network/obj/Testing/Temporary/LastTest.log" libbitcoin-network-LastTest.errors
+          if [[ -e "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" libgroestlcoin-network-LastTest.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test-suite.log" ]]; then
-            cp "libbitcoin-network/obj/test-suite.log" libbitcoin-network-test-suite.errors
+          if [[ -e "libgroestlcoin-network/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-network/obj/test-suite.log" libgroestlcoin-network-test-suite.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test.log" ]]; then
-            cp "libbitcoin-network/obj/test.log" libbitcoin-network-test.errors
+          if [[ -e "libgroestlcoin-network/obj/test.log" ]]; then
+            cp "libgroestlcoin-network/obj/test.log" libgroestlcoin-network-test.errors
           fi
-          if [[ -e "libbitcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-node/obj/Testing/Temporary/LastTest.log" libbitcoin-node-LastTest.errors
+          if [[ -e "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" libgroestlcoin-node-LastTest.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test-suite.log" ]]; then
-            cp "libbitcoin-node/obj/test-suite.log" libbitcoin-node-test-suite.errors
+          if [[ -e "libgroestlcoin-node/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-node/obj/test-suite.log" libgroestlcoin-node-test-suite.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test.log" ]]; then
-            cp "libbitcoin-node/obj/test.log" libbitcoin-node-test.errors
+          if [[ -e "libgroestlcoin-node/obj/test.log" ]]; then
+            cp "libgroestlcoin-node/obj/test.log" libgroestlcoin-node-test.errors
           fi
-          if [[ -e "libbitcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-server/obj/Testing/Temporary/LastTest.log" libbitcoin-server-LastTest.errors
+          if [[ -e "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" libgroestlcoin-server-LastTest.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test-suite.log" ]]; then
-            cp "libbitcoin-server/obj/test-suite.log" libbitcoin-server-test-suite.errors
+          if [[ -e "libgroestlcoin-server/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-server/obj/test-suite.log" libgroestlcoin-server-test-suite.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test.log" ]]; then
-            cp "libbitcoin-server/obj/test.log" libbitcoin-server-test.errors
+          if [[ -e "libgroestlcoin-server/obj/test.log" ]]; then
+            cp "libgroestlcoin-server/obj/test.log" libgroestlcoin-server-test.errors
           fi
 
       - name: Test artifact upload
@@ -1479,80 +1479,80 @@ jobs:
       CXX: '${{ matrix.cxx }}'
 
     steps:
-      - name: Checkout repository [libbitcoin-system]
-        id: checkout-libbitcoin-system
+      - name: Checkout repository [libgroestlcoin-system]
+        id: checkout-libgroestlcoin-system
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-system'
+          path: 'libgroestlcoin-system'
           ref: ${{ needs.resolve.outputs.sha-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
-      - name: Checkout repository [libbitcoin-system] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-system] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-system.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-system.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-system"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-system"
 
-      - name: Checkout repository [libbitcoin-database]
-        id: checkout-libbitcoin-database
+      - name: Checkout repository [libgroestlcoin-database]
+        id: checkout-libgroestlcoin-database
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-database'
+          path: 'libgroestlcoin-database'
           ref: ${{ needs.resolve.outputs.sha-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout repository [libbitcoin-database] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-database] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-database.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-database.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-database"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-database"
 
-      - name: Checkout repository [libbitcoin-network]
-        id: checkout-libbitcoin-network
+      - name: Checkout repository [libgroestlcoin-network]
+        id: checkout-libgroestlcoin-network
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-network'
+          path: 'libgroestlcoin-network'
           ref: ${{ needs.resolve.outputs.sha-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout repository [libbitcoin-network] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-network] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-network.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-network.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-network"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-network"
 
-      - name: Checkout repository [libbitcoin-node]
-        id: checkout-libbitcoin-node
+      - name: Checkout repository [libgroestlcoin-node]
+        id: checkout-libgroestlcoin-node
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-node'
+          path: 'libgroestlcoin-node'
           ref: ${{ needs.resolve.outputs.sha-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout repository [libbitcoin-node] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-node] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-node.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-node.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-node"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-node"
 
-      - name: Checkout repository [libbitcoin-server]
-        id: checkout-libbitcoin-server
+      - name: Checkout repository [libgroestlcoin-server]
+        id: checkout-libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
           ref: ${{ needs.resolve.outputs.sha-server }}
           repository: ${{ github.repository }}
 
@@ -1636,7 +1636,7 @@ jobs:
 
       - name: Execute installation - dependencies
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }}'
           CXXFLAGS: '${{ matrix.flags }}'
@@ -1656,14 +1656,14 @@ jobs:
       - name: Inventory potential intermediate state
         continue-on-error: true
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           du -h
           ls -lahR
 
       - name: Execute installation - target
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
           CXXFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
@@ -1684,15 +1684,15 @@ jobs:
       - name: Coverage calculation
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           lcov --ignore-errors version,gcov,mismatch,mismatch --directory . --capture --output-file coverage.info
-          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libbitcoin-server/include/*" "${{ github.workspace }}/libbitcoin-server/src/*" --output-file coverage.info
+          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libgroestlcoin-server/include/*" "${{ github.workspace }}/libgroestlcoin-server/src/*" --output-file coverage.info
 
       - name: Coveralls.io upload
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -1706,50 +1706,50 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          if [[ -e "libbitcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-system/obj/Testing/Temporary/LastTest.log" libbitcoin-system-LastTest.errors
+          if [[ -e "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" libgroestlcoin-system-LastTest.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test-suite.log" ]]; then
-            cp "libbitcoin-system/obj/test-suite.log" libbitcoin-system-test-suite.errors
+          if [[ -e "libgroestlcoin-system/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-system/obj/test-suite.log" libgroestlcoin-system-test-suite.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test.log" ]]; then
-            cp "libbitcoin-system/obj/test.log" libbitcoin-system-test.errors
+          if [[ -e "libgroestlcoin-system/obj/test.log" ]]; then
+            cp "libgroestlcoin-system/obj/test.log" libgroestlcoin-system-test.errors
           fi
-          if [[ -e "libbitcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-database/obj/Testing/Temporary/LastTest.log" libbitcoin-database-LastTest.errors
+          if [[ -e "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" libgroestlcoin-database-LastTest.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test-suite.log" ]]; then
-            cp "libbitcoin-database/obj/test-suite.log" libbitcoin-database-test-suite.errors
+          if [[ -e "libgroestlcoin-database/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-database/obj/test-suite.log" libgroestlcoin-database-test-suite.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test.log" ]]; then
-            cp "libbitcoin-database/obj/test.log" libbitcoin-database-test.errors
+          if [[ -e "libgroestlcoin-database/obj/test.log" ]]; then
+            cp "libgroestlcoin-database/obj/test.log" libgroestlcoin-database-test.errors
           fi
-          if [[ -e "libbitcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-network/obj/Testing/Temporary/LastTest.log" libbitcoin-network-LastTest.errors
+          if [[ -e "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" libgroestlcoin-network-LastTest.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test-suite.log" ]]; then
-            cp "libbitcoin-network/obj/test-suite.log" libbitcoin-network-test-suite.errors
+          if [[ -e "libgroestlcoin-network/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-network/obj/test-suite.log" libgroestlcoin-network-test-suite.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test.log" ]]; then
-            cp "libbitcoin-network/obj/test.log" libbitcoin-network-test.errors
+          if [[ -e "libgroestlcoin-network/obj/test.log" ]]; then
+            cp "libgroestlcoin-network/obj/test.log" libgroestlcoin-network-test.errors
           fi
-          if [[ -e "libbitcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-node/obj/Testing/Temporary/LastTest.log" libbitcoin-node-LastTest.errors
+          if [[ -e "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" libgroestlcoin-node-LastTest.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test-suite.log" ]]; then
-            cp "libbitcoin-node/obj/test-suite.log" libbitcoin-node-test-suite.errors
+          if [[ -e "libgroestlcoin-node/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-node/obj/test-suite.log" libgroestlcoin-node-test-suite.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test.log" ]]; then
-            cp "libbitcoin-node/obj/test.log" libbitcoin-node-test.errors
+          if [[ -e "libgroestlcoin-node/obj/test.log" ]]; then
+            cp "libgroestlcoin-node/obj/test.log" libgroestlcoin-node-test.errors
           fi
-          if [[ -e "libbitcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-server/obj/Testing/Temporary/LastTest.log" libbitcoin-server-LastTest.errors
+          if [[ -e "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" libgroestlcoin-server-LastTest.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test-suite.log" ]]; then
-            cp "libbitcoin-server/obj/test-suite.log" libbitcoin-server-test-suite.errors
+          if [[ -e "libgroestlcoin-server/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-server/obj/test-suite.log" libgroestlcoin-server-test-suite.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test.log" ]]; then
-            cp "libbitcoin-server/obj/test.log" libbitcoin-server-test.errors
+          if [[ -e "libgroestlcoin-server/obj/test.log" ]]; then
+            cp "libgroestlcoin-server/obj/test.log" libgroestlcoin-server-test.errors
           fi
 
       - name: Test artifact upload
@@ -2014,80 +2014,80 @@ jobs:
       CXX: '${{ matrix.cxx }}'
 
     steps:
-      - name: Checkout repository [libbitcoin-system]
-        id: checkout-libbitcoin-system
+      - name: Checkout repository [libgroestlcoin-system]
+        id: checkout-libgroestlcoin-system
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-system'
+          path: 'libgroestlcoin-system'
           ref: ${{ needs.resolve.outputs.sha-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
-      - name: Checkout repository [libbitcoin-system] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-system] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-system.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-system.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-system"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-system"
 
-      - name: Checkout repository [libbitcoin-database]
-        id: checkout-libbitcoin-database
+      - name: Checkout repository [libgroestlcoin-database]
+        id: checkout-libgroestlcoin-database
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-database'
+          path: 'libgroestlcoin-database'
           ref: ${{ needs.resolve.outputs.sha-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout repository [libbitcoin-database] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-database] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-database.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-database.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-database"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-database"
 
-      - name: Checkout repository [libbitcoin-network]
-        id: checkout-libbitcoin-network
+      - name: Checkout repository [libgroestlcoin-network]
+        id: checkout-libgroestlcoin-network
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-network'
+          path: 'libgroestlcoin-network'
           ref: ${{ needs.resolve.outputs.sha-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout repository [libbitcoin-network] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-network] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-network.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-network.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-network"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-network"
 
-      - name: Checkout repository [libbitcoin-node]
-        id: checkout-libbitcoin-node
+      - name: Checkout repository [libgroestlcoin-node]
+        id: checkout-libgroestlcoin-node
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-node'
+          path: 'libgroestlcoin-node'
           ref: ${{ needs.resolve.outputs.sha-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout repository [libbitcoin-node] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-node] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-node.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-node.outcome == 'failure'
         shell: bash
         run: |
-          rm -rf "${{ github.workspace }}/libbitcoin-node"
+          rm -rf "${{ github.workspace }}/libgroestlcoin-node"
 
-      - name: Checkout repository [libbitcoin-server]
-        id: checkout-libbitcoin-server
+      - name: Checkout repository [libgroestlcoin-server]
+        id: checkout-libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
           ref: ${{ needs.resolve.outputs.sha-server }}
           repository: ${{ github.repository }}
 
@@ -2155,7 +2155,7 @@ jobs:
 
       - name: Execute installation - dependencies
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }}'
           CXXFLAGS: '${{ matrix.flags }}'
@@ -2170,14 +2170,14 @@ jobs:
       - name: Inventory potential intermediate state
         continue-on-error: true
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           du -h
           ls -lahR
 
       - name: Execute installation - target
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           CFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
           CXXFLAGS: '${{ matrix.flags }} ${{ matrix.coverage_flags }}'
@@ -2193,15 +2193,15 @@ jobs:
       - name: Coverage calculation
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           lcov --ignore-errors version,gcov,mismatch,mismatch --directory . --capture --output-file coverage.info
-          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libbitcoin-server/include/*" "${{ github.workspace }}/libbitcoin-server/src/*" --output-file coverage.info
+          lcov --ignore-errors unused --extract coverage.info "${{ github.workspace }}/libgroestlcoin-server/include/*" "${{ github.workspace }}/libgroestlcoin-server/src/*" --output-file coverage.info
 
       - name: Coveralls.io upload
         if: ${{ matrix.coverage == 'lcov' }}
         shell: bash
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -2215,50 +2215,50 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          if [[ -e "libbitcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-system/obj/Testing/Temporary/LastTest.log" libbitcoin-system-LastTest.errors
+          if [[ -e "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-system/obj/Testing/Temporary/LastTest.log" libgroestlcoin-system-LastTest.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test-suite.log" ]]; then
-            cp "libbitcoin-system/obj/test-suite.log" libbitcoin-system-test-suite.errors
+          if [[ -e "libgroestlcoin-system/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-system/obj/test-suite.log" libgroestlcoin-system-test-suite.errors
           fi
-          if [[ -e "libbitcoin-system/obj/test.log" ]]; then
-            cp "libbitcoin-system/obj/test.log" libbitcoin-system-test.errors
+          if [[ -e "libgroestlcoin-system/obj/test.log" ]]; then
+            cp "libgroestlcoin-system/obj/test.log" libgroestlcoin-system-test.errors
           fi
-          if [[ -e "libbitcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-database/obj/Testing/Temporary/LastTest.log" libbitcoin-database-LastTest.errors
+          if [[ -e "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-database/obj/Testing/Temporary/LastTest.log" libgroestlcoin-database-LastTest.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test-suite.log" ]]; then
-            cp "libbitcoin-database/obj/test-suite.log" libbitcoin-database-test-suite.errors
+          if [[ -e "libgroestlcoin-database/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-database/obj/test-suite.log" libgroestlcoin-database-test-suite.errors
           fi
-          if [[ -e "libbitcoin-database/obj/test.log" ]]; then
-            cp "libbitcoin-database/obj/test.log" libbitcoin-database-test.errors
+          if [[ -e "libgroestlcoin-database/obj/test.log" ]]; then
+            cp "libgroestlcoin-database/obj/test.log" libgroestlcoin-database-test.errors
           fi
-          if [[ -e "libbitcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-network/obj/Testing/Temporary/LastTest.log" libbitcoin-network-LastTest.errors
+          if [[ -e "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-network/obj/Testing/Temporary/LastTest.log" libgroestlcoin-network-LastTest.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test-suite.log" ]]; then
-            cp "libbitcoin-network/obj/test-suite.log" libbitcoin-network-test-suite.errors
+          if [[ -e "libgroestlcoin-network/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-network/obj/test-suite.log" libgroestlcoin-network-test-suite.errors
           fi
-          if [[ -e "libbitcoin-network/obj/test.log" ]]; then
-            cp "libbitcoin-network/obj/test.log" libbitcoin-network-test.errors
+          if [[ -e "libgroestlcoin-network/obj/test.log" ]]; then
+            cp "libgroestlcoin-network/obj/test.log" libgroestlcoin-network-test.errors
           fi
-          if [[ -e "libbitcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-node/obj/Testing/Temporary/LastTest.log" libbitcoin-node-LastTest.errors
+          if [[ -e "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-node/obj/Testing/Temporary/LastTest.log" libgroestlcoin-node-LastTest.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test-suite.log" ]]; then
-            cp "libbitcoin-node/obj/test-suite.log" libbitcoin-node-test-suite.errors
+          if [[ -e "libgroestlcoin-node/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-node/obj/test-suite.log" libgroestlcoin-node-test-suite.errors
           fi
-          if [[ -e "libbitcoin-node/obj/test.log" ]]; then
-            cp "libbitcoin-node/obj/test.log" libbitcoin-node-test.errors
+          if [[ -e "libgroestlcoin-node/obj/test.log" ]]; then
+            cp "libgroestlcoin-node/obj/test.log" libgroestlcoin-node-test.errors
           fi
-          if [[ -e "libbitcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
-            cp "libbitcoin-server/obj/Testing/Temporary/LastTest.log" libbitcoin-server-LastTest.errors
+          if [[ -e "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" ]]; then
+            cp "libgroestlcoin-server/obj/Testing/Temporary/LastTest.log" libgroestlcoin-server-LastTest.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test-suite.log" ]]; then
-            cp "libbitcoin-server/obj/test-suite.log" libbitcoin-server-test-suite.errors
+          if [[ -e "libgroestlcoin-server/obj/test-suite.log" ]]; then
+            cp "libgroestlcoin-server/obj/test-suite.log" libgroestlcoin-server-test-suite.errors
           fi
-          if [[ -e "libbitcoin-server/obj/test.log" ]]; then
-            cp "libbitcoin-server/obj/test.log" libbitcoin-server-test.errors
+          if [[ -e "libgroestlcoin-server/obj/test.log" ]]; then
+            cp "libgroestlcoin-server/obj/test.log" libgroestlcoin-server-test.errors
           fi
 
       - name: Test artifact upload
@@ -2372,80 +2372,80 @@ jobs:
         with:
           msbuild-architecture: ${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}
 
-      - name: Checkout repository [libbitcoin-system]
-        id: checkout-libbitcoin-system
+      - name: Checkout repository [libgroestlcoin-system]
+        id: checkout-libgroestlcoin-system
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-system'
+          path: 'libgroestlcoin-system'
           ref: ${{ needs.resolve.outputs.sha-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
-      - name: Checkout repository [libbitcoin-system] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-system] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-system.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-system.outcome == 'failure'
         shell: powershell
         run: |
-          Remove-Item -Path ${{ github.workspace }}\libbitcoin-system -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path ${{ github.workspace }}\libgroestlcoin-system -Recurse -Force -ErrorAction SilentlyContinue
 
-      - name: Checkout repository [libbitcoin-database]
-        id: checkout-libbitcoin-database
+      - name: Checkout repository [libgroestlcoin-database]
+        id: checkout-libgroestlcoin-database
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-database'
+          path: 'libgroestlcoin-database'
           ref: ${{ needs.resolve.outputs.sha-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout repository [libbitcoin-database] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-database] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-database.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-database.outcome == 'failure'
         shell: powershell
         run: |
-          Remove-Item -Path ${{ github.workspace }}\libbitcoin-database -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path ${{ github.workspace }}\libgroestlcoin-database -Recurse -Force -ErrorAction SilentlyContinue
 
-      - name: Checkout repository [libbitcoin-network]
-        id: checkout-libbitcoin-network
+      - name: Checkout repository [libgroestlcoin-network]
+        id: checkout-libgroestlcoin-network
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-network'
+          path: 'libgroestlcoin-network'
           ref: ${{ needs.resolve.outputs.sha-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout repository [libbitcoin-network] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-network] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-network.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-network.outcome == 'failure'
         shell: powershell
         run: |
-          Remove-Item -Path ${{ github.workspace }}\libbitcoin-network -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path ${{ github.workspace }}\libgroestlcoin-network -Recurse -Force -ErrorAction SilentlyContinue
 
-      - name: Checkout repository [libbitcoin-node]
-        id: checkout-libbitcoin-node
+      - name: Checkout repository [libgroestlcoin-node]
+        id: checkout-libgroestlcoin-node
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-node'
+          path: 'libgroestlcoin-node'
           ref: ${{ needs.resolve.outputs.sha-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout repository [libbitcoin-node] cleanup on failure
+      - name: Checkout repository [libgroestlcoin-node] cleanup on failure
         continue-on-error: true
-        if: steps.checkout-libbitcoin-node.outcome == 'failure'
+        if: steps.checkout-libgroestlcoin-node.outcome == 'failure'
         shell: powershell
         run: |
-          Remove-Item -Path ${{ github.workspace }}\libbitcoin-node -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path ${{ github.workspace }}\libgroestlcoin-node -Recurse -Force -ErrorAction SilentlyContinue
 
-      - name: Checkout repository [libbitcoin-server]
-        id: checkout-libbitcoin-server
+      - name: Checkout repository [libgroestlcoin-server]
+        id: checkout-libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-          path: 'libbitcoin-server'
+          path: 'libgroestlcoin-server'
           ref: ${{ needs.resolve.outputs.sha-server }}
           repository: ${{ github.repository }}
 
@@ -2459,13 +2459,13 @@ jobs:
 
       - name: Force clean nuget package repository
         shell: cmd
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           nuget locals all -clear
 
       - name: Execute build
         shell: cmd
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: >
           .\builds\msvc\build-msvc.cmd
           --build-src-dir "${{ github.workspace }}"
@@ -2477,7 +2477,7 @@ jobs:
 
       - name: Execute tests
         shell: powershell
-        working-directory: 'libbitcoin-server'
+        working-directory: 'libgroestlcoin-server'
         run: |
           Write-Host "Locating test executables..." -ForegroundColor Yellow;
           $BC_TEST_EXES = @(Get-ChildItem -Path "bin", "..\bin" -recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq "libbitcoin-server-test.exe" });

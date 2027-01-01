@@ -1,0 +1,24 @@
+[Unit]
+Description=Groestlcoin Server
+Documentation=https://groestlcoin.org/configuration/index.html
+After=network-online.target
+Wants=network-online.target
+Conflicts=gs.service
+After=gs.service
+
+[Service]
+Type=notify
+User=libgroestlcoin
+Group=libgroestlcoin
+ExecStart=/usr/bin/gs --config /etc/libgroestlcoin-server/gs.cfg
+StateDirectory=libgroestlcoin-server
+WorkingDirectory=/var/lib/libgroestlcoin-server
+TimeoutStartSec=600
+TimeoutStopSec=600
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -24,7 +24,7 @@ namespace server {
 
 using system::options::printer;
 
-const std::string executor::name_{ "bs" };
+const std::string executor::name_{ "gs" };
 
 // Command line options.
 // ----------------------------------------------------------------------------

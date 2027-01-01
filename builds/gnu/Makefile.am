@@ -32,7 +32,7 @@ doc_DATA = \
 #------------------------------------------------------------------------------
 bashcompletiondir = ${datadir}/bash-completion/completions
 dist_bashcompletion_DATA = \
-    ${srcdir}/../../data/bs
+    ${srcdir}/../../data/gs
 
 # Libraries.
 #==============================================================================
@@ -491,27 +491,27 @@ endif WITH_TESTS
 
 # Installed Binaries.
 #==============================================================================
-# Target binary 'console/bs'
+# Target binary 'console/gs'
 #------------------------------------------------------------------------------
 if WITH_CONSOLE
 
-bin_PROGRAMS = console/bs
+bin_PROGRAMS = console/gs
 
-console_bs_CPPFLAGS = \
+console_gs_CPPFLAGS = \
     -I${top_builddir}/console \
     -I${srcdir}/../../console \
     ${src_libbitcoin_server_la_CPPFLAGS}
 
-console_bs_LDFLAGS = \
+console_gs_LDFLAGS = \
     ${mingw_program_LDFLAGS} \
     ${mingw_wmain_LDFLAGS} \
     ${src_libbitcoin_server_la_LDFLAGS}
 
-console_bs_LDADD = \
+console_gs_LDADD = \
     ${src_libbitcoin_server_la_LIBS} \
     ${src_libbitcoin_server_la_LIBADD}
 
-console_bs_SOURCES = \
+console_gs_SOURCES = \
     ${srcdir}/../../console/baseline.cpp \
     ${srcdir}/../../console/executor.cpp \
     ${srcdir}/../../console/executor_commands.cpp \
@@ -539,7 +539,7 @@ console_bs_SOURCES = \
     ${srcdir}/../../console/embedded/native_ecma.cpp \
     ${srcdir}/../../console/embedded/native_html.cpp
 
-target_console = console/bs
+target_console = console/gs
 
 console: ${target_console}
 

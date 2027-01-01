@@ -1,21 +1,21 @@
 # Grafana dashboard
 
-A Grafana dashboard of the metrics that bs serves on its admin interface
+A Grafana dashboard of the metrics that gs serves on its admin interface
 (`/v1/metrics`, see the [admin interface](https://libbitcoin.org/interfaces/admin.html#metrics)).
 It shows chain, tx pool, network, mining, and store and process statistics of
 one node.
 
 | File | Content |
 | ---- | ------- |
-| `bs.json` | Dashboard, for import into Grafana |
-| `prometheus.yml` | Prometheus scrape configuration for bs |
+| `gs.json` | Dashboard, for import into Grafana |
+| `prometheus.yml` | Prometheus scrape configuration for gs |
 | `check-metrics.py` | Check that a node serves every metric the dashboard queries |
-| `statsd-mapping.yml` | statsd_exporter mapping of the names bs sends over statsd |
+| `statsd-mapping.yml` | statsd_exporter mapping of the names gs sends over statsd |
 | `prometheus-statsd.yml` | Prometheus scrape configuration for a statsd_exporter |
 
 ## Setup
 
-1. Enable metrics in the bs configuration:
+1. Enable metrics in the gs configuration:
 
         [metrics]
         enable = true
@@ -24,22 +24,22 @@ one node.
    `localhost:8080`, the mainnet default. The dashboard does not select between
    nodes, so scrape only one.
 
-3. Import `bs.json` in Grafana (Dashboards, New, Import) and select the
+3. Import `gs.json` in Grafana (Dashboards, New, Import) and select the
    Prometheus data source.
 
-   For file provisioning, place `bs.json` in a directory named by a dashboard
+   For file provisioning, place `gs.json` in a directory named by a dashboard
    provider. The dashboard then uses the default Prometheus data source.
 
 ## Statsd
 
-bs also pushes its metrics to the statsd clients of its configuration.
+gs also pushes its metrics to the statsd clients of its configuration.
 Grafana does not receive statsd, so a collector takes the datagrams and
 serves them to Prometheus. With the Prometheus
 [statsd_exporter](https://github.com/prometheus/statsd_exporter) the
 dashboard works on the pushed metrics as it does on the scraped ones. Use
 this where Prometheus cannot reach the admin binding of the node.
 
-1. Send to the exporter in the bs configuration:
+1. Send to the exporter in the gs configuration:
 
         [metrics]
         enable = true
@@ -54,7 +54,7 @@ this where Prometheus cannot reach the admin binding of the node.
             --web.listen-address=127.0.0.1:9102
 
 3. Scrape the exporter with `prometheus-statsd.yml` in place of
-   `prometheus.yml`, and import `bs.json` as above.
+   `prometheus.yml`, and import `gs.json` as above.
 
 The pushed metrics differ from the scraped ones:
 

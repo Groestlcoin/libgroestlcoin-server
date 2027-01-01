@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ProjectSchemaDefinitions xmlns="clr-namespace:Microsoft.Build.Framework.XamlTypes;assembly=Microsoft.Build.Framework">
-  <Rule Name="bs-uiextension" PageTemplate="tool" DisplayName="Bitcoin Server Options" SwitchPrefix="/" Order="1">
+  <Rule Name="gs-uiextension" PageTemplate="tool" DisplayName="Groestlcoin Server Options" SwitchPrefix="/" Order="1">
     <Rule.Categories>
       <Category Name="web" DisplayName="web" />
     </Rule.Categories>

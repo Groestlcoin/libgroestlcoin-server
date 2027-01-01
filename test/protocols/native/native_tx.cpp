@@ -23,7 +23,7 @@ using namespace system;
 namespace http = network::http;
 namespace ws = network::ws;
 
-static const std::string coinbase1_hash = "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098";
+static const std::string coinbase1_hash = "a66c44a12cd4e5cc7820401ce0edba2003e3e1b203a44a8c68780518450c121e";
 static const chain::transaction& coinbase1() NOEXCEPT
 {
     return *test::block1.transactions_ptr()->front();
@@ -460,20 +460,20 @@ BC_AUTO_TEST_CASE(native__template_txs_details__empty_pool__coinbase_reservation
     BC_REQUIRE_EQUAL(object.at("maximal").as_int64(), 527);
     BC_REQUIRE_EQUAL(object.at("weight").as_int64(), 1859);
     BC_REQUIRE_EQUAL(object.at("virtual").as_int64(), 465);
-    BC_REQUIRE_EQUAL(object.at("value").as_int64(), 5000000000);
-    BC_REQUIRE_EQUAL(object.at("spend").as_int64(), 5000000000);
+    BC_REQUIRE_EQUAL(object.at("value").as_int64(), 51200000000);
+    BC_REQUIRE_EQUAL(object.at("spend").as_int64(), 51200000000);
     BC_REQUIRE_EQUAL(object.at("fee").as_int64(), 0);
     BC_REQUIRE_EQUAL(object.at("cluster").as_int64(), 0);
 }
 
 BC_AUTO_TEST_CASE(native__template_txs_details__empty_pool_text__coinbase_reservation)
 {
-    BC_REQUIRE_EQUAL(get_text("/v1/template/10/txs/details?format=text"), encode_base16(to_detail(444, 527, 5000000000, 5000000000, 0, 0)));
+    BC_REQUIRE_EQUAL(get_text("/v1/template/10/txs/details?format=text"), encode_base16(to_detail(444, 527, 51200000000, 51200000000, 0, 0)));
 }
 
 BC_AUTO_TEST_CASE(native__template_txs_details__empty_pool_data__coinbase_reservation)
 {
-    BC_REQUIRE_EQUAL(get_data("/v1/template/10/txs/details?format=data"), to_detail(444, 527, 5000000000, 5000000000, 0, 0));
+    BC_REQUIRE_EQUAL(get_data("/v1/template/10/txs/details?format=data"), to_detail(444, 527, 51200000000, 51200000000, 0, 0));
 }
 
 BC_AUTO_TEST_CASE(native__template_txs__empty_pool_above_next__not_found)

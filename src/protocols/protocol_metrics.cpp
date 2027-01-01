@@ -68,12 +68,12 @@ static void collect_services(metric_families& out,
         }
     };
 
-    auto& counts = add_metric(out, "bs_connections", kind::gauge);
+    auto& counts = add_metric(out, "gs_connections", kind::gauge);
     for (const auto& [value, name, limit]: services)
         counts.add(values.services.at(to_value(value)),
             { { "service", name } });
 
-    auto& limits = add_metric(out, "bs_connections_limit", kind::gauge);
+    auto& limits = add_metric(out, "gs_connections_limit", kind::gauge);
     for (const auto& [value, name, limit]: services)
         limits.add(limit, { { "service", name } });
 }
@@ -84,7 +84,7 @@ static void collect_fees(metric_families& out,
 {
     const auto& rates = values.rates;
     const auto& targets = node::chaser_metrics::targets;
-    auto& family = add_metric(out, "bs_fee_estimate", kind::gauge);
+    auto& family = add_metric(out, "gs_fee_estimate", kind::gauge);
     for (size_t index{}; index < rates.size(); ++index)
     {
         if (!rates.at(index).has_value())
@@ -103,25 +103,25 @@ static void collect_peers(metric_families& out,
     const auto& closed = values.network.closed;
     const auto& names = messages::peer::registry::commands();
 
-    auto& counts = add_metric(out, "bs_peers", kind::gauge);
+    auto& counts = add_metric(out, "gs_peers", kind::gauge);
     counts.add(peers.inbound, { { "direction", "inbound" } });
     counts.add(peers.outbound, { { "direction", "outbound" } });
     counts.add(peers.manual, { { "direction", "manual" } });
 
-    add_metric(out, "bs_peers_encrypted", kind::gauge).add(peers.encrypted);
+    add_metric(out, "gs_peers_encrypted", kind::gauge).add(peers.encrypted);
 
-    auto& pings = add_metric(out, "bs_peer_ping_seconds", kind::gauge);
+    auto& pings = add_metric(out, "gs_peer_ping_seconds", kind::gauge);
     pings.add(peers.minimum_ping, { { "stat", "minimum" } });
     pings.add(peers.average_ping, { { "stat", "average" } });
     pings.add(peers.maximum_ping, { { "stat", "maximum" } });
 
-    add_metric(out, "bs_peers_inbound_limit", kind::gauge).add(
+    add_metric(out, "gs_peers_inbound_limit", kind::gauge).add(
         network.inbound.connections);
 
     if (!is_zero(peers.oldest_created))
     {
         const auto now = network::unix_time();
-        auto& ages = add_metric(out, "bs_peer_age_seconds", kind::gauge);
+        auto& ages = add_metric(out, "gs_peer_age_seconds", kind::gauge);
         ages.add(floored_subtract(now, peers.oldest_created),
             { { "stat", "oldest" } });
         ages.add(floored_subtract(now, peers.newest_created),
@@ -132,10 +132,10 @@ static void collect_peers(metric_families& out,
     const auto received = ceilinged_add(closed.received,
         peers.bytes_received);
 
-    add_metric(out, "bs_bytes_sent_total", kind::counter).add(sent);
-    add_metric(out, "bs_bytes_received_total", kind::counter).add(received);
+    add_metric(out, "gs_bytes_sent_total", kind::counter).add(sent);
+    add_metric(out, "gs_bytes_received_total", kind::counter).add(received);
 
-    auto& messages = add_metric(out, "bs_messages_total", kind::counter);
+    auto& messages = add_metric(out, "gs_messages_total", kind::counter);
     for (size_t index{}; index < names.size(); ++index)
     {
         const auto sends = ceilinged_add(
@@ -151,7 +151,7 @@ static void collect_peers(metric_families& out,
             { { "direction", "received" }, { "message", name } });
     }
 
-    auto& bytes = add_metric(out, "bs_message_bytes_total", kind::counter);
+    auto& bytes = add_metric(out, "gs_message_bytes_total", kind::counter);
     for (size_t index{}; index < names.size(); ++index)
     {
         const auto bytes_sent = ceilinged_add(
@@ -179,7 +179,7 @@ static void collect_peers(metric_families& out,
     for (size_t index{ one }; index < counts_by_network.size(); ++index)
         addresses[networks.at(index)] += counts_by_network.at(index);
 
-    auto& family = add_metric(out, "bs_addresses", kind::gauge);
+    auto& family = add_metric(out, "gs_addresses", kind::gauge);
     for (const auto& [name, count]: addresses)
         family.add(count, { { "network", std::string{ name } } });
 }
@@ -188,12 +188,12 @@ static void collect_chain(metric_families& out,
     const snapshot& values) NOEXCEPT
 {
     const auto& chain = values.chain;
-    add_metric(out, "bs_candidate_height", kind::gauge).add(chain.candidate);
-    add_metric(out, "bs_confirmed_height", kind::gauge).add(chain.confirmed);
-    add_metric(out, "bs_current", kind::gauge).add(to_int(chain.current));
+    add_metric(out, "gs_candidate_height", kind::gauge).add(chain.candidate);
+    add_metric(out, "gs_confirmed_height", kind::gauge).add(chain.confirmed);
+    add_metric(out, "gs_current", kind::gauge).add(to_int(chain.current));
 
     if (chain.difficulty.has_value())
-        add_metric(out, "bs_difficulty", kind::gauge).add(
+        add_metric(out, "gs_difficulty", kind::gauge).add(
             chain.difficulty.value());
 }
 
@@ -201,31 +201,31 @@ static void collect_store(metric_families& out,
     const snapshot& values) NOEXCEPT
 {
     const auto& state = values.store;
-    auto& store = add_metric(out, "bs_store_bytes", kind::gauge);
+    auto& store = add_metric(out, "gs_store_bytes", kind::gauge);
     store.add(state.store_head, { { "part", "head" } });
     store.add(state.store_body, { { "part", "body" } });
 
-    auto& archived = add_metric(out, "bs_archive_bytes", kind::gauge);
+    auto& archived = add_metric(out, "gs_archive_bytes", kind::gauge);
     archived.add(state.archive_head, { { "part", "head" } });
     archived.add(state.archive_body, { { "part", "body" } });
 
-    add_metric(out, "bs_pool_bytes", kind::gauge).add(state.pool);
+    add_metric(out, "gs_pool_bytes", kind::gauge).add(state.pool);
 
     if (state.disk_free.has_value())
-        add_metric(out, "bs_store_disk_free_bytes", kind::gauge).add(
+        add_metric(out, "gs_store_disk_free_bytes", kind::gauge).add(
             state.disk_free.value());
 
     if (state.disk_read.has_value())
     {
-        add_metric(out, "bs_store_disk_read_bytes_total",
+        add_metric(out, "gs_store_disk_read_bytes_total",
             kind::counter).add(state.disk_read.value());
-        add_metric(out, "bs_store_disk_written_bytes_total",
+        add_metric(out, "gs_store_disk_written_bytes_total",
             kind::counter).add(state.disk_written.value());
     }
 
-    add_metric(out, "bs_store_fault", kind::gauge).add(to_int(state.fault));
-    add_metric(out, "bs_store_full", kind::gauge).add(to_int(state.full));
-    add_metric(out, "bs_store_space_required_bytes", kind::gauge).add(
+    add_metric(out, "gs_store_fault", kind::gauge).add(to_int(state.fault));
+    add_metric(out, "gs_store_full", kind::gauge).add(to_int(state.full));
+    add_metric(out, "gs_store_space_required_bytes", kind::gauge).add(
         state.space_required);
 }
 
@@ -234,21 +234,21 @@ static void collect_mining(metric_families& out,
     const snapshot& values) NOEXCEPT
 {
     const auto& tally = values.tally;
-    add_metric(out, "bs_mining_rigs", kind::gauge).add(tally.rigs);
+    add_metric(out, "gs_mining_rigs", kind::gauge).add(tally.rigs);
 
-    auto& shares = add_metric(out, "bs_mining_shares_total", kind::counter);
+    auto& shares = add_metric(out, "gs_mining_shares_total", kind::counter);
     shares.add(tally.accepted, { { "result", "accepted" } });
     shares.add(tally.rejected, { { "result", "rejected" } });
 
-    add_metric(out, "bs_mining_work_total", kind::counter).add(
+    add_metric(out, "gs_mining_work_total", kind::counter).add(
         tally.work.convert_to<double>());
-    add_metric(out, "bs_mining_blocks_total", kind::counter).add(
+    add_metric(out, "gs_mining_blocks_total", kind::counter).add(
         tally.blocks);
 }
 
 static void collect_identity(metric_families& out) NOEXCEPT
 {
-    add_metric(out, "bs_build_info", kind::gauge).add(1,
+    add_metric(out, "gs_build_info", kind::gauge).add(1,
         { { "version", LIBBITCOIN_SERVER_VERSION } });
 }
 
@@ -286,26 +286,35 @@ static void collect_system(metric_families& out,
     const snapshot& values) NOEXCEPT
 {
     const auto& host = values.host;
-    auto& memory = add_metric(out, "bs_system_memory_bytes", kind::gauge);
+    auto& memory = add_metric(out, "gs_system_memory_bytes", kind::gauge);
     memory.add(host.physical, { { "state", "physical" } });
     memory.add(host.available, { { "state", "available" } });
     memory.add(host.free, { { "state", "free" } });
 
     if (!is_zero(host.pressure))
-        add_metric(out, "bs_system_memory_pressure", kind::gauge).add(
+        add_metric(out, "gs_system_memory_pressure", kind::gauge).add(
             host.pressure);
 
     if (!is_zero(host.compressed))
-        add_metric(out, "bs_system_compressed_bytes", kind::gauge).add(
+        add_metric(out, "gs_system_compressed_bytes", kind::gauge).add(
             host.compressed);
 
-    add_metric(out, "bs_system_cores", kind::gauge).add(host.cores);
+    add_metric(out, "gs_system_cores", kind::gauge).add(host.cores);
+}
+
+// Node emits event families with the bs_ prefix; present them as gs_.
+static void normalize_events(metric_families& families) NOEXCEPT
+{
+    for (auto& family: families)
+        if (family.name.starts_with("bs_"))
+            family.name[0] = 'g';
 }
 
 metric_families protocol::to_families(const snapshot& values) const NOEXCEPT
 {
     const auto& config = server_config();
     auto out = values.events;
+    normalize_events(out);
     collect_peers(out, values, config.network);
     collect_chain(out, values);
     collect_fees(out, values);

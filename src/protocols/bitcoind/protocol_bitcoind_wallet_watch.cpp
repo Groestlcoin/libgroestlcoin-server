@@ -476,7 +476,7 @@ void protocol_bitcoind_wallet::handle_list_unspent(const code& ec,
                 p2sh_, witness_))
         {
             send_error_message(error::bitcoind::invalid_address_or_key,
-                "Invalid Bitcoin address");
+                "Invalid Groestlcoin address");
             return;
         }
 
@@ -1098,7 +1098,7 @@ void protocol_bitcoind_wallet::handle_get_received_by_address(const code& ec,
     if (output_script(script, address, p2kh_, p2sh_, witness_))
     {
         send_error_message(error::bitcoind::invalid_address_or_key,
-            "Invalid Bitcoin address");
+            "Invalid Groestlcoin address");
         return;
     }
 
@@ -1329,7 +1329,7 @@ void protocol_bitcoind_wallet::handle_set_label(const code& ec,
     if (output_script(script, address, p2kh_, p2sh_, witness_))
     {
         send_error_message(error::bitcoind::invalid_address_or_key,
-            "Invalid Bitcoin address");
+            "Invalid Groestlcoin address");
         return;
     }
 

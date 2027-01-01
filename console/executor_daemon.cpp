@@ -431,7 +431,7 @@ static std::filesystem::path enabled_path(const std::string& name) NOEXCEPT
 }
 
 // Set by the rc.d script, as rc.subr exports nothing by which to detect it.
-constexpr auto service_variable = "BS_SERVICE";
+constexpr auto service_variable = "GS_SERVICE";
 
 // rc.subr has no readiness protocol, so daemon(8) detaches node, records its
 // pid for rc.subr, and redirects console output (otherwise discarded). Restart

@@ -181,7 +181,7 @@ BC_AUTO_TEST_CASE(coinbase__coinbase_witnessed__valid__same_txid_null_reserved)
     const transaction tx{ coinbase_witnessed(prefix, extranonce, suffix), true };
     BC_REQUIRE(tx.is_valid());
     BC_REQUIRE(tx.is_segregated());
-    BC_REQUIRE_EQUAL(tx.hash(false), bitcoin_hash(unwitnessed(prefix, extranonce, suffix)));
+    BC_REQUIRE_EQUAL(tx.hash(false), sha256_hash(unwitnessed(prefix, extranonce, suffix)));
     BC_REQUIRE_EQUAL(commitment_of(tx), hash_digest{ 0x07 });
 }
 

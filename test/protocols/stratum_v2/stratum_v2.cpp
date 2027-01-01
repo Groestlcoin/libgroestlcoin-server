@@ -226,7 +226,7 @@ BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__first_job__future_jo
     BC_REQUIRE_EQUAL(started.previous->channel_id, 1u);
     BC_REQUIRE_EQUAL(started.previous->job_id, 0u);
     BC_REQUIRE_EQUAL(started.previous->prev_hash, query_.get_top_confirmed_hash());
-    BC_REQUIRE_EQUAL(started.previous->nbits, 0x1d00ffffu);
+    BC_REQUIRE_EQUAL(started.previous->nbits, 0x1e0fffffu);
     BC_REQUIRE(!is_zero(started.previous->ntime_start));
 }
 
@@ -886,7 +886,7 @@ BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__minimum_difficulty__
     const auto success = receive_message<extended_success>();
     BC_REQUIRE(ready);
     BC_REQUIRE(success);
-    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.5));
+    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(65535.0 / 1048575.0 / 256.0));
 }
 
 BC_AUTO_TEST_SUITE_END()
@@ -900,7 +900,7 @@ BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__start_difficulty__st
     const auto success = receive_message<extended_success>();
     BC_REQUIRE(ready);
     BC_REQUIRE(success);
-    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.5));
+    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(65535.0 / 1048575.0 / 256.0));
 }
 
 BC_AUTO_TEST_CASE(stratum_v2__submit_shares_extended__start_difficulty__difficulty_too_low)
@@ -930,21 +930,21 @@ BC_FIXTURE_TEST_SUITE(stratum_v2_vardiff_tests, stratum_v2_vardiff_setup_fixture
 BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__hash_rate__rate_target)
 {
     const auto ready = setup();
-    open_extended(user(), 268435456.0f);
+    open_extended(user(), 65536.0f);
     const auto success = receive_message<extended_success>();
     BC_REQUIRE(ready);
     BC_REQUIRE(success);
-    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.625));
+    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.000152587890625));
 }
 
 BC_AUTO_TEST_CASE(stratum_v2__open_standard_mining_channel__hash_rate__rate_target)
 {
     const auto ready = setup();
-    open_standard(user(), 268435456.0f);
+    open_standard(user(), 65536.0f);
     const auto success = receive_message<standard_success>();
     BC_REQUIRE(ready);
     BC_REQUIRE(success);
-    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.625));
+    BC_REQUIRE_EQUAL(success->target, server::to_target_hash(0.000152587890625));
 }
 
 BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__no_hash_rate__minimum_target)
@@ -960,12 +960,12 @@ BC_AUTO_TEST_CASE(stratum_v2__open_extended_mining_channel__no_hash_rate__minimu
 BC_AUTO_TEST_CASE(stratum_v2__update_channel__hash_rate__rate_target_then_job)
 {
     const auto started = start_extended();
-    send_message(update_channel{ 1, 268435456.0f, maximum_target });
+    send_message(update_channel{ 1, 65536.0f, maximum_target });
     const auto target = receive_message<set_target>();
     const auto job = receive_message<extended_job>();
     BC_REQUIRE(started.previous);
     BC_REQUIRE(target);
-    BC_REQUIRE_EQUAL(target->target, server::to_target_hash(0.625));
+    BC_REQUIRE_EQUAL(target->target, server::to_target_hash(0.000152587890625));
     BC_REQUIRE(job);
 }
 
@@ -994,7 +994,7 @@ BC_AUTO_TEST_CASE(stratum_v2__set_target__no_shares__target_raised)
     const auto job = receive_message<extended_job>();
     BC_REQUIRE(started.previous);
     BC_REQUIRE(target);
-    BC_REQUIRE_EQUAL(target->target, server::to_target_hash(0.25));
+    BC_REQUIRE_EQUAL(target->target, server::to_target_hash(0.000025));
     BC_REQUIRE(job);
     BC_REQUIRE(job->ntime_start.has_value());
 }

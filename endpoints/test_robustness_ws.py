@@ -14,7 +14,7 @@ still answer, the connection was released and no thread is pegged.
 
 Run with:
     pytest test_robustness_ws.py
-    pytest test_robustness_ws.py --bs-pid=$(pgrep -x bs) -k btcd
+    pytest test_robustness_ws.py --gs-pid=$(pgrep -x gs) -k btcd
 """
 
 from __future__ import annotations

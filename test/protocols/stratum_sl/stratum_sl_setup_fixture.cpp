@@ -229,7 +229,7 @@ std::pair<uint32_t, hash_digest> stratum_sl_setup_fixture::mine(
 
     const auto& job = *session.job;
     const auto coinbase = to_coinbase(job, share);
-    const auto root = server::coinbase_root(bitcoin_hash(coinbase),
+    const auto root = server::coinbase_root(sha256_hash(coinbase),
         job.merkle_path);
 
     const auto target = chain::compact::expand(job.nbits);

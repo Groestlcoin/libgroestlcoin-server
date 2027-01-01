@@ -2,19 +2,19 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { adminPort } from './utils'
 
-const entrypoint = '/opt/libbitcoin-server/entrypoint'
+const entrypoint = '/opt/libgroestlcoin-server/entrypoint'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   const server = await sdk.SubContainer.eager(
     effects,
-    { imageId: 'bs' },
+    { imageId: 'gs' },
     sdk.Mounts.of().mountVolume({
       volumeId: 'main',
       subpath: null,
       mountpoint: '/data',
       readonly: false,
     }),
-    'bs-sub',
+    'gs-sub',
   )
 
   await server.execFail(['chown', '1000:1000', '/data'], { user: 'root' })
@@ -23,7 +23,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const stderr = String(probe.stderr)
   if (probe.exitCode !== 0 && stderr.includes('no packaged variant')) {
     const required =
-      /^libbitcoin-server: required: (.*)$/m.exec(stderr)?.[1] ?? ''
+      /^libgroestlcoin-server: required: (.*)$/m.exec(stderr)?.[1] ?? ''
     console.error(stderr.trim())
     return sdk.Daemons.of(effects).addDaemon('primary', {
       subcontainer: server,
@@ -35,7 +35,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         fn: () => ({
           result: 'failure' as const,
           message: i18n(
-            'This processor is not supported. Bitcoin Server requires: ${required}',
+            'This processor is not supported. Groestlcoin Server requires: ${required}',
             { required },
           ),
         }),

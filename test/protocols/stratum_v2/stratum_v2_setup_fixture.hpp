@@ -296,7 +296,7 @@ struct stratum_v2_decay_setup_fixture
             return test::setup_ten_block_store(query);
         }, [](configuration& config)
         {
-            config.server.stratum_v2.start_difficulty = 1.0;
+            config.server.stratum_v2.start_difficulty = 0.0001;
             config.server.stratum_v2.share_interval_seconds = 1;
         })
     {

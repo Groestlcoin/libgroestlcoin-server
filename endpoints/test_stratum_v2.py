@@ -1353,12 +1353,12 @@ def test_closed_before_setup_released(request, stratum_v2_config: dict,
                                       upgrade: bool):
     """
     A connection closed before its SetupConnection (before or after the
-    websocket upgrade) is released, its memory with it. Requires --bs-pid
+    websocket upgrade) is released, its memory with it. Requires --gs-pid
     (the server on this host).
     """
-    pid = request.config.getoption("--bs-pid")
+    pid = request.config.getoption("--gs-pid")
     if not pid:
-        pytest.skip("server memory not observable (--bs-pid)")
+        pytest.skip("server memory not observable (--gs-pid)")
     address = (stratum_v2_config["host"], stratum_v2_config["port"])
 
     def cycle(count: int):

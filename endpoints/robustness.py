@@ -11,7 +11,7 @@ check that misbehavior stays contained:
       ("canaries": one fresh, valid exchange per service);
     - the server releases the connection (no server-side socket is left in
       ESTABLISHED or CLOSE_WAIT once the client is gone);
-    - optionally (--bs-pid, server on this host), no server thread is left
+    - optionally (--gs-pid, server on this host), no server thread is left
       spinning and the process is still alive.
 
 Everything is hand-rolled on raw sockets (http framing, websocket frames,
@@ -796,7 +796,7 @@ def lingering(ports: Iterable[int], wait: float = 10.0) -> dict:
 
 
 class Process:
-    """The server process, when it runs on this host (--bs-pid)."""
+    """The server process, when it runs on this host (--gs-pid)."""
 
     def __init__(self, pid: int):
         self.pid = pid

@@ -243,7 +243,7 @@ def test_name_under_prefix(sent: dict, statsd_config: dict):
     head = f"{segment(prefix)}." if prefix else ""
     for name, _, _ in sent["lines"]:
         assert name.startswith(head)
-        assert name[len(head):].startswith(("bs.", "process."))
+        assert name[len(head):].startswith(("gs.", "process."))
 
 
 def test_no_histogram_bucket_sent(sent: dict):

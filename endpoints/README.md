@@ -1,7 +1,7 @@
 # libbitcoin-server Endpoint Tests
 
 Integration tests for the client-server interfaces of libbitcoin-server
-(`bs`), run with pytest against a running server.
+(`gs`), run with pytest against a running server.
 
 ## Overview
 
@@ -47,8 +47,8 @@ playwright install chromium
 
 ### 2. A running server
 
-Start `bs` with the endpoints under test bound. See
-[configuration.md](../docs/configuration.md) and `bs --settings` for all
+Start `gs` with the endpoints under test bound. See
+[configuration.md](../docs/configuration.md) and `gs --settings` for all
 settings. A service is off unless it has a `bind` and a nonzero `connections`.
 
 ```ini
@@ -174,7 +174,7 @@ All options have localhost defaults.
 | `--log` | none | node log (e.g. `console.log`) the smoke suite checks for faults since startup |
 | `--robust-services` | native,electrum,btcd | services the robustness suites attack and check |
 | `--robust-connections` | 32 | the `connections` limit configured on those services |
-| `--bs-pid` | none | server process id on this host: enables the process and CPU checks |
+| `--gs-pid` | none | server process id on this host: enables the process and CPU checks |
 | `--no-spin-check` | off | skip the pegged-thread check (while the node syncs) |
 | `--run-shutdown` | off | run the `test_longrun.py` test that stops the server |
 
@@ -284,7 +284,7 @@ xfail. With a bitcoind credential, pass `--bitcoind-auth`.
 
 ### test_bitcoind_rpc.py — bitcoind RPC
 
-bitcoind JSON-RPC. `bs` implements 81 methods. The wallet and test groups,
+bitcoind JSON-RPC. `gs` implements 81 methods. The wallet and test groups,
 and 15 other methods (such as `pruneblockchain`, `setban`, `stop`), are
 answered with an error. The suite covers 22 of the 81:
 
@@ -508,7 +508,7 @@ job as a miner does, and search nonces in python, so they run only where the
 targets are reachable: a small `minimum_difficulty` for shares, and regtest
 for blocks (otherwise they skip). Without a stratum service the suite skips.
 
-A regtest node for the full suite (`bs -n regtest`, one-time `-m` to make the
+A regtest node for the full suite (`gs -n regtest`, one-time `-m` to make the
 store):
 
 ```ini
@@ -534,8 +534,8 @@ coinbase_tag = /libbitcoin-test/
 ```
 
 ```bash
-bs -n regtest -c regtest.cfg -m
-bs -n regtest -c regtest.cfg -a
+gs -n regtest -c regtest.cfg -m
+gs -n regtest -c regtest.cfg -a
 pytest test_stratum_v1.py --run-slow --stratum-v1-port=18880 \
   --native-port=19181 \
   --stratum-v1-worker=bcrt1qyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zs4w3j0
@@ -586,7 +586,7 @@ Noise). The suite carries its own frame codec.
   and closing one channel retains the others
 - **Credentials:** a wrong password and a missing credential refuse the
   upgrade
-- **Resources:** with `--bs-pid`, 2,000 connections closed before
+- **Resources:** with `--gs-pid`, 2,000 connections closed before
   SetupConnection (over tcp and after the websocket upgrade) leave no memory
   behind (RssAnon)
 
@@ -613,7 +613,7 @@ pytest test_stratum_v2.py --stratum-v2-port=18980 --native-port=19181 \
 ```
 
 The same suite runs over Noise tcp against a secured bind, as an SRI miner
-connects. Generate the keys with bx (`noise-new`, `noise-public`) and add:
+connects. Generate the keys with gx (`noise-new`, `noise-public`) and add:
 
 ```ini
 [stratum_v2]
@@ -845,7 +845,7 @@ stays contained.
 | `test_robustness_electrum.py` | newline-delimited JSON-RPC (Electrum, Sparrow): malformed JSON, envelopes, handshake, volume |
 | `test_robustness_bitcoind.py` | bitcoind JSON-RPC over HTTP/TCP, edge parameters, authorization, REST targets |
 | `test_robustness_btcd.py` | authorization abuse, JSON-RPC 1.0 over websocket/HTTP, filters, notifications |
-| `test_longrun.py` | heavy requests: cancellation, isolation, shutdown (`--bs-pid`, same host) |
+| `test_longrun.py` | heavy requests: cancellation, isolation, shutdown (`--gs-pid`, same host) |
 | `robustness.py` | raw socket/HTTP/websocket client, canaries, server-side checks |
 
 Each case passes only if the bad connection gets an error or a close within
@@ -858,12 +858,12 @@ fixture then checks after every case:
 - no server-side socket on a service port is left in ESTABLISHED or
   CLOSE_WAIT (released connection slots). This check runs only on the same
   host;
-- with `--bs-pid`, the process is alive and no thread stays pegged over two
+- with `--gs-pid`, the process is alive and no thread stays pegged over two
   3 s windows. `--no-spin-check` turns the CPU check off.
 
 Two cases check more than containment:
 
-- `test_connect_and_close_releases_memory` (with `--bs-pid`): 300
+- `test_connect_and_close_releases_memory` (with `--gs-pid`): 300
   connections closed before a first request (before the protocol handshake)
   leave less than 64 MB behind (RssAnon, allocator reuse moves it in steps
   of a request buffer).
@@ -876,14 +876,14 @@ Two cases check more than containment:
 
 ```bash
 pytest test_robustness_*.py --btcd-username=robust --btcd-password=robust \
-  --bs-pid=$(pidof bs) --robust-connections=32
+  --gs-pid=$(pidof gs) --robust-connections=32
 
 pytest test_robustness_*.py test_longrun.py \
   --robust-services=native,esplora,admin,electrum,sparrow,bitcoind,btcd \
   --esplora-port=3000 --admin-port=8080 --sparrow-port=50003 \
   --btcd-username=robust --btcd-password=robust \
   --bitcoind-username=user --bitcoind-password=password \
-  --bs-pid=$(pidof bs)
+  --gs-pid=$(pidof gs)
 ```
 
 The full robustness run takes about 1 h 45 min. `test_longrun.py` runs
@@ -909,12 +909,12 @@ milliseconds per MB.
 
 ```bash
 # on the node's host, twice per build, with the same options and label
-python3 perf.py run --label bs-<old> --out old-1.json --bs-pid <pid> \
-  --config /path/to/bs.cfg --store /path/to/store --esplora-port=3002 ...
-python3 perf.py run --label bs-<old> --out old-2.json ...
+python3 perf.py run --label gs-<old> --out old-1.json --gs-pid <pid> \
+  --config /path/to/gs.cfg --store /path/to/store --esplora-port=3002 ...
+python3 perf.py run --label gs-<old> --out old-2.json ...
 # switch the node to the new build, then
-python3 perf.py run --label bs-<new> --out new-1.json ...
-python3 perf.py run --label bs-<new> --out new-2.json ...
+python3 perf.py run --label gs-<new> --out new-1.json ...
+python3 perf.py run --label gs-<new> --out new-2.json ...
 
 python3 perf.py compare --base old-1.json old-2.json --new new-1.json new-2.json
 python3 perf.py report old-1.json old-2.json new-1.json new-2.json -o perf.html
@@ -922,7 +922,7 @@ python3 perf.py report old-1.json old-2.json new-1.json new-2.json -o perf.html
 
 The host and port options are those of the pytest suites above. `--config`
 reads the `[bitcoind]` and `[btcd]` credentials from the node's
-configuration. `--bs-pid` adds the node's CPU time per request (from
+configuration. `--gs-pid` adds the node's CPU time per request (from
 `/proc`, less the idle rate measured first) and its resident memory.
 `--store` records how much of the store is in the page cache at the start
 (`fincore`).
@@ -1033,7 +1033,7 @@ fixture sends it before any test.
 ³ v1.6 replaced the concatenated `hex` with the `headers` array. The suite
 accepts whichever key is present.
 ⁴ `blockchain.relayfee` was removed in v1.6 (use `server.features`
-`fee_rate`). From 1.6 the suite expects any error (`bs` answers
+`fee_rate`). From 1.6 the suite expects any error (`gs` answers
 `wrong_version`).
 ⁵ v1.0 used `blockchain.address.*`.
 
@@ -1048,16 +1048,16 @@ accepts whichever key is present.
 
 ### Known xfails
 
-Expected outcomes against `bs`, listed so they are not taken for regressions:
+Expected outcomes against `gs`, listed so they are not taken for regressions:
 
-| Test | `bs` answers | Reason |
+| Test | `gs` answers | Reason |
 |------|--------------|--------|
 | `test_electrum.py::test_server_add_peer` | `method_not_found` | peer management is not served |
-| `test_electrum.py::test_blockchain_block_headers_count_zero` | `bad_request` | `bs` refuses a count of zero, which the protocol does not prohibit |
+| `test_electrum.py::test_blockchain_block_headers_count_zero` | `bad_request` | `gs` refuses a count of zero, which the protocol does not prohibit |
 | `test_electrum.py::test_blockchain_block_headers_cp_target_overflow` | `bad_request` | by design: the test sends a `cp_height` below the target |
 | `test_electrum.py::test_blockchain_transaction_broadcast` | `daemon_error` | by design: the test broadcasts a 10 byte payload |
 | `test_sparrow.py::test_block_stats_*` (2) | `method_not_found` | `blockchain.block.stats` is a stub |
-| `test_btcd_rpc.py::test_authenticate_with_configured_credentials` | `107 unauthorized` | the test repeats `authenticate` on a connection the fixture authenticated, and `bs` refuses a repeated `authenticate` |
+| `test_btcd_rpc.py::test_authenticate_with_configured_credentials` | `107 unauthorized` | the test repeats `authenticate` on a connection the fixture authenticated, and `gs` refuses a repeated `authenticate` |
 
 With `--bitcoind-auth` and a mainnet node at the top, the functional suites
 (all but robustness and stratum) give no other xfail.
@@ -1067,7 +1067,7 @@ With `--bitcoind-auth` and a mainnet node at the top, the functional suites
 ## Troubleshooting
 
 **Connection refused.** The service is not bound or has `connections = 0`.
-Check `bs --settings`.
+Check `gs --settings`.
 
 **401 Unauthorized.** The service has a credential. See
 [Credentials](#credentials).
@@ -1144,7 +1144,7 @@ def test_new_endpoint(native_config):
 
 ### Guidelines
 
-1. Assert the behavior the specification requires, not only what `bs`
+1. Assert the behavior the specification requires, not only what `gs`
    returns today. A failing test is how a gap is found.
 2. Use xfail for server errors that are correct by design, and skip for
    missing prerequisites (a service not bound, a height not reached).

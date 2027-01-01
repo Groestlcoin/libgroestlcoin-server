@@ -56,7 +56,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_confirmed_height",
+          "expr": "gs_confirmed_height",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -112,7 +112,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_candidate_height",
+          "expr": "gs_candidate_height",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -168,7 +168,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_current",
+          "expr": "gs_current",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -239,7 +239,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(bs_peers)",
+          "expr": "sum(gs_peers)",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -294,7 +294,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_difficulty",
+          "expr": "gs_difficulty",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -405,7 +405,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "increase(bs_block_confirmed_total[1h])",
+          "expr": "increase(gs_block_confirmed_total[1h])",
           "legendFormat": "confirmed",
           "datasource": {
             "type": "prometheus",
@@ -414,7 +414,7 @@
         },
         {
           "refId": "B",
-          "expr": "increase(bs_block_validated_total[1h])",
+          "expr": "increase(gs_block_validated_total[1h])",
           "legendFormat": "validated",
           "datasource": {
             "type": "prometheus",
@@ -423,7 +423,7 @@
         },
         {
           "refId": "C",
-          "expr": "increase(bs_block_reorganized_total[1h])",
+          "expr": "increase(gs_block_reorganized_total[1h])",
           "legendFormat": "reorganized",
           "datasource": {
             "type": "prometheus",
@@ -473,7 +473,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(bs_block_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(gs_block_seconds_bucket[5m])))",
           "legendFormat": "serve to peer p50",
           "datasource": {
             "type": "prometheus",
@@ -482,7 +482,7 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_block_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_block_seconds_bucket[5m])))",
           "legendFormat": "serve to peer p95",
           "datasource": {
             "type": "prometheus",
@@ -491,7 +491,7 @@
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(bs_validate_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(gs_validate_seconds_bucket[1h])))",
           "legendFormat": "validate p50 (1h)",
           "datasource": {
             "type": "prometheus",
@@ -500,7 +500,7 @@
         },
         {
           "refId": "D",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_validate_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_validate_seconds_bucket[1h])))",
           "legendFormat": "validate p95 (1h)",
           "datasource": {
             "type": "prometheus",
@@ -549,7 +549,7 @@
       },
       "targets": [
         {
-          "expr": "increase(bs_header_archived_total[1h])",
+          "expr": "increase(gs_header_archived_total[1h])",
           "legendFormat": "archived",
           "datasource": {
             "type": "prometheus",
@@ -558,7 +558,7 @@
           "refId": "A"
         },
         {
-          "expr": "increase(bs_header_organized_total[1h])",
+          "expr": "increase(gs_header_organized_total[1h])",
           "legendFormat": "organized",
           "datasource": {
             "type": "prometheus",
@@ -567,7 +567,7 @@
           "refId": "B"
         },
         {
-          "expr": "increase(bs_header_reorganized_total[1h])",
+          "expr": "increase(gs_header_reorganized_total[1h])",
           "legendFormat": "reorganized",
           "datasource": {
             "type": "prometheus",
@@ -617,7 +617,7 @@
       },
       "targets": [
         {
-          "expr": "increase(bs_block_archived_total[1h])",
+          "expr": "increase(gs_block_archived_total[1h])",
           "legendFormat": "archived",
           "datasource": {
             "type": "prometheus",
@@ -626,7 +626,7 @@
           "refId": "A"
         },
         {
-          "expr": "increase(bs_block_organized_total[1h])",
+          "expr": "increase(gs_block_organized_total[1h])",
           "legendFormat": "organized",
           "datasource": {
             "type": "prometheus",
@@ -635,7 +635,7 @@
           "refId": "B"
         },
         {
-          "expr": "increase(bs_block_unconfirmable_total[1h])",
+          "expr": "increase(gs_block_unconfirmable_total[1h])",
           "legendFormat": "unconfirmable",
           "datasource": {
             "type": "prometheus",
@@ -644,7 +644,7 @@
           "refId": "C"
         },
         {
-          "expr": "increase(bs_block_found_total[1h])",
+          "expr": "increase(gs_block_found_total[1h])",
           "legendFormat": "found",
           "datasource": {
             "type": "prometheus",
@@ -694,7 +694,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_top_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_top_seconds_bucket[1h])))",
           "legendFormat": "candidate header to top",
           "datasource": {
             "type": "prometheus",
@@ -703,7 +703,7 @@
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_ecdsa_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_ecdsa_seconds_bucket[1h])))",
           "legendFormat": "ecdsa batch",
           "datasource": {
             "type": "prometheus",
@@ -712,7 +712,7 @@
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_schnorr_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_schnorr_seconds_bucket[1h])))",
           "legendFormat": "schnorr batch",
           "datasource": {
             "type": "prometheus",
@@ -775,7 +775,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_pool_rows",
+          "expr": "gs_pool_rows",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -831,7 +831,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_pool_bytes",
+          "expr": "gs_pool_bytes",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -886,7 +886,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_fee_estimate{target=\"2\"} / 1000",
+          "expr": "gs_fee_estimate{target=\"2\"} / 1000",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -942,7 +942,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_fee_estimate{target=\"6\"} / 1000",
+          "expr": "gs_fee_estimate{target=\"6\"} / 1000",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -998,7 +998,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_template_issued_count",
+          "expr": "gs_template_issued_count",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -1054,7 +1054,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_pool_admit_seconds_count[5m]) * 60",
+          "expr": "rate(gs_pool_admit_seconds_count[5m]) * 60",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -1110,7 +1110,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_pool_bytes",
+          "expr": "gs_pool_bytes",
           "legendFormat": "pool",
           "datasource": {
             "type": "prometheus",
@@ -1159,7 +1159,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_pool_admit_seconds_count[5m]) * 60",
+          "expr": "rate(gs_pool_admit_seconds_count[5m]) * 60",
           "legendFormat": "admitted",
           "datasource": {
             "type": "prometheus",
@@ -1168,7 +1168,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(bs_tx_refused_count[5m]) * 60",
+          "expr": "rate(gs_tx_refused_count[5m]) * 60",
           "legendFormat": "refused",
           "datasource": {
             "type": "prometheus",
@@ -1177,7 +1177,7 @@
         },
         {
           "refId": "C",
-          "expr": "rate(bs_tx_dropped_count[5m]) * 60",
+          "expr": "rate(gs_tx_dropped_count[5m]) * 60",
           "legendFormat": "dropped",
           "datasource": {
             "type": "prometheus",
@@ -1227,7 +1227,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_admit_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_admit_seconds_bucket[5m])))",
           "legendFormat": "admit",
           "datasource": {
             "type": "prometheus",
@@ -1236,7 +1236,7 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_template_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_template_seconds_bucket[1h])))",
           "legendFormat": "template (1h)",
           "datasource": {
             "type": "prometheus",
@@ -1245,7 +1245,7 @@
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_compact_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_compact_seconds_bucket[1h])))",
           "legendFormat": "compact (1h)",
           "datasource": {
             "type": "prometheus",
@@ -1254,7 +1254,7 @@
         },
         {
           "refId": "D",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_confirmable_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_confirmable_seconds_bucket[5m])))",
           "legendFormat": "confirmable",
           "datasource": {
             "type": "prometheus",
@@ -1263,7 +1263,7 @@
         },
         {
           "refId": "E",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_block_in_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_block_in_seconds_bucket[1h])))",
           "legendFormat": "block_in (1h)",
           "datasource": {
             "type": "prometheus",
@@ -1272,7 +1272,7 @@
         },
         {
           "refId": "F",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_block_out_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_block_out_seconds_bucket[1h])))",
           "legendFormat": "block_out (1h)",
           "datasource": {
             "type": "prometheus",
@@ -1321,7 +1321,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_fee_estimate / 1000",
+          "expr": "gs_fee_estimate / 1000",
           "legendFormat": "{{target}} blocks",
           "datasource": {
             "type": "prometheus",
@@ -1371,7 +1371,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_submit_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_submit_seconds_bucket[1h])))",
           "legendFormat": "submit",
           "datasource": {
             "type": "prometheus",
@@ -1380,7 +1380,7 @@
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_coverage_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_coverage_seconds_bucket[1h])))",
           "legendFormat": "coverage",
           "datasource": {
             "type": "prometheus",
@@ -1389,7 +1389,7 @@
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_connect_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_connect_seconds_bucket[1h])))",
           "legendFormat": "connect",
           "datasource": {
             "type": "prometheus",
@@ -1398,7 +1398,7 @@
           "refId": "C"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_context_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_context_seconds_bucket[1h])))",
           "legendFormat": "context",
           "datasource": {
             "type": "prometheus",
@@ -1407,7 +1407,7 @@
           "refId": "D"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_project_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_project_seconds_bucket[1h])))",
           "legendFormat": "project",
           "datasource": {
             "type": "prometheus",
@@ -1416,7 +1416,7 @@
           "refId": "E"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_compaction_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_compaction_seconds_bucket[1h])))",
           "legendFormat": "compaction",
           "datasource": {
             "type": "prometheus",
@@ -1425,7 +1425,7 @@
           "refId": "F"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_pool_arrivals_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_pool_arrivals_seconds_bucket[1h])))",
           "legendFormat": "arrivals",
           "datasource": {
             "type": "prometheus",
@@ -1475,7 +1475,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(bs_tx_archived_fee_rate_bucket[1h]))) / 1000",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(gs_tx_archived_fee_rate_bucket[1h]))) / 1000",
           "legendFormat": "p50",
           "datasource": {
             "type": "prometheus",
@@ -1484,7 +1484,7 @@
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.9, sum by (le) (rate(bs_tx_archived_fee_rate_bucket[1h]))) / 1000",
+          "expr": "histogram_quantile(0.9, sum by (le) (rate(gs_tx_archived_fee_rate_bucket[1h]))) / 1000",
           "legendFormat": "p90",
           "datasource": {
             "type": "prometheus",
@@ -1493,7 +1493,7 @@
           "refId": "B"
         },
         {
-          "expr": "increase(bs_tx_archived_fee_rate_sum[1h]) / increase(bs_tx_archived_fee_rate_count[1h]) / 1000",
+          "expr": "increase(gs_tx_archived_fee_rate_sum[1h]) / increase(gs_tx_archived_fee_rate_count[1h]) / 1000",
           "legendFormat": "mean",
           "datasource": {
             "type": "prometheus",
@@ -1556,7 +1556,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_peers",
+          "expr": "gs_peers",
           "legendFormat": "{{direction}}",
           "datasource": {
             "type": "prometheus",
@@ -1565,7 +1565,7 @@
         },
         {
           "refId": "B",
-          "expr": "bs_peers_encrypted",
+          "expr": "gs_peers_encrypted",
           "legendFormat": "encrypted",
           "datasource": {
             "type": "prometheus",
@@ -1614,7 +1614,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_bytes_received_total[5m])",
+          "expr": "rate(gs_bytes_received_total[5m])",
           "legendFormat": "received",
           "datasource": {
             "type": "prometheus",
@@ -1623,7 +1623,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(bs_bytes_sent_total[5m])",
+          "expr": "rate(gs_bytes_sent_total[5m])",
           "legendFormat": "sent",
           "datasource": {
             "type": "prometheus",
@@ -1672,7 +1672,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_peer_ping_seconds",
+          "expr": "gs_peer_ping_seconds",
           "legendFormat": "{{stat}}",
           "datasource": {
             "type": "prometheus",
@@ -1721,7 +1721,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_connections",
+          "expr": "gs_connections",
           "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
@@ -1770,7 +1770,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "increase(bs_channel_closed_total[1h])",
+          "expr": "increase(gs_channel_closed_total[1h])",
           "legendFormat": "{{reason}}",
           "datasource": {
             "type": "prometheus",
@@ -1820,7 +1820,7 @@
       },
       "targets": [
         {
-          "expr": "bs_addresses",
+          "expr": "gs_addresses",
           "legendFormat": "{{network}}",
           "datasource": {
             "type": "prometheus",
@@ -1870,7 +1870,7 @@
       },
       "targets": [
         {
-          "expr": "increase(bs_channel_opened_total[1h])",
+          "expr": "increase(gs_channel_opened_total[1h])",
           "legendFormat": "{{direction}}",
           "datasource": {
             "type": "prometheus",
@@ -1920,7 +1920,7 @@
       },
       "targets": [
         {
-          "expr": "rate(bs_tx_unserved_sum[5m]) * 60",
+          "expr": "rate(gs_tx_unserved_sum[5m]) * 60",
           "legendFormat": "txs",
           "datasource": {
             "type": "prometheus",
@@ -1929,7 +1929,7 @@
           "refId": "A"
         },
         {
-          "expr": "rate(bs_tx_unserved_count[5m]) * 60",
+          "expr": "rate(gs_tx_unserved_count[5m]) * 60",
           "legendFormat": "events",
           "datasource": {
             "type": "prometheus",
@@ -1979,7 +1979,7 @@
       },
       "targets": [
         {
-          "expr": "topk(10, sum by (direction, message) (rate(bs_messages_total[5m]))) * 60",
+          "expr": "topk(10, sum by (direction, message) (rate(gs_messages_total[5m]))) * 60",
           "legendFormat": "{{direction}} {{message}}",
           "datasource": {
             "type": "prometheus",
@@ -2029,7 +2029,7 @@
       },
       "targets": [
         {
-          "expr": "topk(10, sum by (direction, message) (rate(bs_message_bytes_total[5m])))",
+          "expr": "topk(10, sum by (direction, message) (rate(gs_message_bytes_total[5m])))",
           "legendFormat": "{{direction}} {{message}}",
           "datasource": {
             "type": "prometheus",
@@ -2079,7 +2079,7 @@
       },
       "targets": [
         {
-          "expr": "bs_connections / (bs_connections_limit > 0)",
+          "expr": "gs_connections / (gs_connections_limit > 0)",
           "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
@@ -2088,7 +2088,7 @@
           "refId": "A"
         },
         {
-          "expr": "sum(bs_peers{direction=\"inbound\"}) / sum(bs_peers_inbound_limit > 0)",
+          "expr": "sum(gs_peers{direction=\"inbound\"}) / sum(gs_peers_inbound_limit > 0)",
           "legendFormat": "p2p inbound",
           "datasource": {
             "type": "prometheus",
@@ -2138,7 +2138,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_peer_age_seconds",
+          "expr": "gs_peer_age_seconds",
           "legendFormat": "{{stat}}",
           "datasource": {
             "type": "prometheus",
@@ -2201,7 +2201,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_mining_work_total[5m])",
+          "expr": "rate(gs_mining_work_total[5m])",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2257,7 +2257,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_mining_rigs",
+          "expr": "gs_mining_rigs",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2313,7 +2313,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_mining_blocks_total",
+          "expr": "gs_mining_blocks_total",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2369,7 +2369,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_mining_shares_total{result=\"rejected\"}",
+          "expr": "gs_mining_shares_total{result=\"rejected\"}",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2425,7 +2425,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_mining_work_total[5m])",
+          "expr": "rate(gs_mining_work_total[5m])",
           "legendFormat": "hashrate",
           "datasource": {
             "type": "prometheus",
@@ -2475,7 +2475,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_mining_shares_total[5m]) * 60",
+          "expr": "rate(gs_mining_shares_total[5m]) * 60",
           "legendFormat": "{{result}}",
           "datasource": {
             "type": "prometheus",
@@ -2525,7 +2525,7 @@
       },
       "targets": [
         {
-          "expr": "increase(bs_rig_registered_total[1h])",
+          "expr": "increase(gs_rig_registered_total[1h])",
           "legendFormat": "rigs registered",
           "datasource": {
             "type": "prometheus",
@@ -2534,7 +2534,7 @@
           "refId": "A"
         },
         {
-          "expr": "increase(bs_rig_deregistered_total[1h])",
+          "expr": "increase(gs_rig_deregistered_total[1h])",
           "legendFormat": "rigs deregistered",
           "datasource": {
             "type": "prometheus",
@@ -2543,7 +2543,7 @@
           "refId": "B"
         },
         {
-          "expr": "increase(bs_share_accepted_total[1h])",
+          "expr": "increase(gs_share_accepted_total[1h])",
           "legendFormat": "shares accepted",
           "datasource": {
             "type": "prometheus",
@@ -2552,7 +2552,7 @@
           "refId": "C"
         },
         {
-          "expr": "increase(bs_share_rejected_total[1h])",
+          "expr": "increase(gs_share_rejected_total[1h])",
           "legendFormat": "shares rejected",
           "datasource": {
             "type": "prometheus",
@@ -2615,7 +2615,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_store_disk_free_bytes",
+          "expr": "gs_store_disk_free_bytes",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2670,7 +2670,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(bs_store_bytes)",
+          "expr": "sum(gs_store_bytes)",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2725,7 +2725,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_store_fault",
+          "expr": "gs_store_fault",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2798,7 +2798,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_store_full",
+          "expr": "gs_store_full",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2984,7 +2984,7 @@
         {
           "refId": "A",
           "expr": "process_resident_memory_bytes",
-          "legendFormat": "bs resident",
+          "legendFormat": "gs resident",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -2992,7 +2992,7 @@
         },
         {
           "refId": "B",
-          "expr": "bs_system_memory_bytes{state=\"available\"}",
+          "expr": "gs_system_memory_bytes{state=\"available\"}",
           "legendFormat": "host available",
           "datasource": {
             "type": "prometheus",
@@ -3042,7 +3042,7 @@
         {
           "refId": "A",
           "expr": "rate(process_cpu_seconds_total[5m])",
-          "legendFormat": "bs",
+          "legendFormat": "gs",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
@@ -3090,7 +3090,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "bs_store_disk_free_bytes",
+          "expr": "gs_store_disk_free_bytes",
           "legendFormat": "free",
           "datasource": {
             "type": "prometheus",
@@ -3139,7 +3139,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(bs_store_disk_read_bytes_total[5m])",
+          "expr": "rate(gs_store_disk_read_bytes_total[5m])",
           "legendFormat": "read",
           "datasource": {
             "type": "prometheus",
@@ -3148,7 +3148,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(bs_store_disk_written_bytes_total[5m])",
+          "expr": "rate(gs_store_disk_written_bytes_total[5m])",
           "legendFormat": "written",
           "datasource": {
             "type": "prometheus",
@@ -3198,7 +3198,7 @@
       },
       "targets": [
         {
-          "expr": "sum(bs_archive_bytes)",
+          "expr": "sum(gs_archive_bytes)",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -3243,7 +3243,7 @@
       },
       "targets": [
         {
-          "expr": "bs_store_space_required_bytes",
+          "expr": "gs_store_space_required_bytes",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -3288,7 +3288,7 @@
       },
       "targets": [
         {
-          "expr": "bs_system_memory_pressure",
+          "expr": "gs_system_memory_pressure",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -3333,7 +3333,7 @@
       },
       "targets": [
         {
-          "expr": "bs_system_cores",
+          "expr": "gs_system_cores",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -3423,7 +3423,7 @@
       },
       "targets": [
         {
-          "expr": "bs_build_info",
+          "expr": "gs_build_info",
           "legendFormat": "{{version}}",
           "datasource": {
             "type": "prometheus",
@@ -3468,7 +3468,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_ancestry_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_ancestry_seconds_bucket[1h])))",
           "legendFormat": "ancestry",
           "datasource": {
             "type": "prometheus",
@@ -3477,7 +3477,7 @@
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_filter_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_filter_seconds_bucket[1h])))",
           "legendFormat": "filter",
           "datasource": {
             "type": "prometheus",
@@ -3486,7 +3486,7 @@
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_filterhashes_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_filterhashes_seconds_bucket[1h])))",
           "legendFormat": "filterhashes",
           "datasource": {
             "type": "prometheus",
@@ -3495,7 +3495,7 @@
           "refId": "C"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_filterchecks_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_filterchecks_seconds_bucket[1h])))",
           "legendFormat": "filterchecks",
           "datasource": {
             "type": "prometheus",
@@ -3504,7 +3504,7 @@
           "refId": "D"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bs_silent_seconds_bucket[1h])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gs_silent_seconds_bucket[1h])))",
           "legendFormat": "silent",
           "datasource": {
             "type": "prometheus",
@@ -3554,7 +3554,7 @@
       },
       "targets": [
         {
-          "expr": "increase(bs_snapshot_seconds_sum[1d]) / increase(bs_snapshot_seconds_count[1d])",
+          "expr": "increase(gs_snapshot_seconds_sum[1d]) / increase(gs_snapshot_seconds_count[1d])",
           "legendFormat": "snapshot",
           "datasource": {
             "type": "prometheus",
@@ -3563,7 +3563,7 @@
           "refId": "A"
         },
         {
-          "expr": "increase(bs_trim_seconds_sum[1d]) / increase(bs_trim_seconds_count[1d])",
+          "expr": "increase(gs_trim_seconds_sum[1d]) / increase(gs_trim_seconds_count[1d])",
           "legendFormat": "trim",
           "datasource": {
             "type": "prometheus",
@@ -3572,7 +3572,7 @@
           "refId": "B"
         },
         {
-          "expr": "increase(bs_reload_seconds_sum[1d]) / increase(bs_reload_seconds_count[1d])",
+          "expr": "increase(gs_reload_seconds_sum[1d]) / increase(gs_reload_seconds_count[1d])",
           "legendFormat": "reload",
           "datasource": {
             "type": "prometheus",
@@ -3581,7 +3581,7 @@
           "refId": "C"
         },
         {
-          "expr": "increase(bs_rig_compaction_seconds_sum[1d]) / increase(bs_rig_compaction_seconds_count[1d])",
+          "expr": "increase(gs_rig_compaction_seconds_sum[1d]) / increase(gs_rig_compaction_seconds_count[1d])",
           "legendFormat": "rig compaction",
           "datasource": {
             "type": "prometheus",

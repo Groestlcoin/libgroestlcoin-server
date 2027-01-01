@@ -1,4 +1,4 @@
-"""Start bs, tap a CURVE SUB session with heartbeats, dump the frames."""
+"""Start gs, tap a CURVE SUB session with heartbeats, dump the frames."""
 import os
 import shutil
 import subprocess
@@ -23,8 +23,8 @@ def main():
         server_public, server_secret = zmq.curve_keypair()
 
     rpc, clear, curve, tap = free_port(), free_port(), free_port(), free_port()
-    bs = r"C:\Source\evoskuil\libbitcoin-server\bin\x64\Debug\v145\static\bs.exe"
-    server = Server(bs, workdir, rpc, clear, curve, server_secret.decode())
+    gs = r"C:\Source\evoskuil\libbitcoin-server\bin\x64\Debug\v145\static\gs.exe"
+    server = Server(gs, workdir, rpc, clear, curve, server_secret.decode())
     context = zmq.Context()
     try:
         server.start()

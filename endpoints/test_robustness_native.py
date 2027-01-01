@@ -12,7 +12,7 @@ still answer, the connection was released and no thread is pegged.
 
 Run with:
     pytest test_robustness_native.py
-    pytest test_robustness_native.py --bs-pid=$(pgrep -f 'bs.*--config')
+    pytest test_robustness_native.py --gs-pid=$(pgrep -f 'gs.*--config')
 """
 
 from __future__ import annotations

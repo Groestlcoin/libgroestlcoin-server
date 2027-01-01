@@ -369,15 +369,15 @@ BC_AUTO_TEST_CASE(electrum__blockchain_scriptpubkey_list_unspent__confirmed_and_
     BC_REQUIRE_EQUAL(tx1.at("value").as_int64(), 0x09);
 
     const auto hash11 = test::mock_block11.transactions_ptr()->at(0)->hash(false);
+    const auto hash12 = test::mock_block12.transactions_ptr()->at(0)->hash(false);
     const auto& tx2 = unspent.at(1).as_object();
-    BC_REQUIRE_EQUAL(tx2.at("tx_hash").as_string(), encode_hash(hash11));
+    BC_REQUIRE_EQUAL(tx2.at("tx_hash").as_string(), encode_hash(hash12));
     BC_REQUIRE_EQUAL(tx2.at("tx_pos").as_int64(), 0);    // tx.output.index(0)
     BC_REQUIRE_EQUAL(tx2.at("height").as_int64(), 0);    // unconfirmed
     BC_REQUIRE_EQUAL(tx2.at("value").as_int64(), 0x10);
 
-    const auto hash12 = test::mock_block12.transactions_ptr()->at(0)->hash(false);
     const auto& tx4 = unspent.at(2).as_object();
-    BC_REQUIRE_EQUAL(tx4.at("tx_hash").as_string(), encode_hash(hash12));
+    BC_REQUIRE_EQUAL(tx4.at("tx_hash").as_string(), encode_hash(hash11));
     BC_REQUIRE_EQUAL(tx4.at("tx_pos").as_int64(), 0);    // tx.output.index(0)
     BC_REQUIRE_EQUAL(tx4.at("height").as_int64(), 0);    // unconfirmed
     BC_REQUIRE_EQUAL(tx4.at("value").as_int64(), 0x10);
@@ -392,7 +392,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_scriptpubkey_list_unspent__confirmed_and_
     const auto point11_0 = chain::point{ hash11, 0 };
     const auto point11_1 = chain::point{ hash11, 1 };
     const auto point12_0 = chain::point{ hash12, 0 };
-    BC_REQUIRE(point11_0 < point12_0);
+    BC_REQUIRE(point12_0 < point11_0);
     BC_REQUIRE(point12_0 < point11_1);
 }
 

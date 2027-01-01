@@ -6,8 +6,8 @@ Measures a fixed set of queries on every interface against a running node,
 so that two runs (two binaries, two configurations) can be compared and their
 performance changes disclosed.
 
-    python3 perf.py run --label bs-68e77b8f --out base.json [options]
-    python3 perf.py run --label bs-c3f22156 --out new.json  [options]
+    python3 perf.py run --label gs-68e77b8f --out base.json [options]
+    python3 perf.py run --label gs-c3f22156 --out new.json  [options]
     python3 perf.py compare base.json new.json
 
 The queries address fixed historical mainnet data (blocks, transactions and
@@ -23,7 +23,7 @@ latency     each query alone, on one persistent connection per interface,
 throughput  per interface, concurrent clients cycle its light and medium
             queries for a fixed time: requests per second and latency.
 
-With --bs-pid (the suite runs on the node's host) each query also records the
+With --gs-pid (the suite runs on the node's host) each query also records the
 node's CPU time per request, from /proc, less the idle rate measured first.
 
 compare reports, per query, the change of the median and a Mann-Whitney U
@@ -209,7 +209,7 @@ class LineRpc:
 class Electrum(LineRpc):
     def __init__(self, host: str, port: int, timeout: float, protocol: str):
         super().__init__(host, port, timeout)
-        self.call("server.version", ["bs-perf", protocol])
+        self.call("server.version", ["gs-perf", protocol])
 
     def size(self, method: str, params: list) -> int:
         return self.call(method, params)[1]
@@ -542,7 +542,7 @@ class StratumOpener:
     def open(self) -> int:
         client = LineRpc(*self.target)
         try:
-            _, first = client.call("mining.subscribe", ["bs-perf/1.0"],
+            _, first = client.call("mining.subscribe", ["gs-perf/1.0"],
                                    version=False)
             result, second = client.call("mining.authorize",
                                          [self.worker, self.password],
@@ -560,7 +560,7 @@ class StratumOpener:
 # ─── Targets ─────────────────────────────────────────────────────────────────
 
 def read_credentials(path: Optional[str]) -> Dict[str, tuple]:
-    """credential = user:password per [section] of a bs configuration."""
+    """credential = user:password per [section] of a gs configuration."""
     found: Dict[str, tuple] = {}
     if not path:
         return found
@@ -971,7 +971,7 @@ def command_run(args) -> int:
         wanted = set(args.tiers.split(","))
         catalog = [q for q in catalog if q.tier in wanted]
 
-    cpu = NodeCpu(args.bs_pid)
+    cpu = NodeCpu(args.gs_pid)
     print(f"calibrating idle node CPU ({args.idle}s)", file=sys.stderr)
     cpu.calibrate(args.idle)
     meta = {
@@ -1021,7 +1021,7 @@ def command_run(args) -> int:
         if record.samples:
             entry.update(summary(record.samples))
             # /proc counts in clock ticks (10 ms): shorter spans are noise.
-            if args.bs_pid and record.wall >= 1.0:
+            if args.gs_pid and record.wall >= 1.0:
                 entry["cpu_ms_per_request"] = \
                     record.cpu * 1000 / len(record.samples)
         latency[key] = entry
@@ -1316,7 +1316,7 @@ REPORT_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bs performance</title>
+<title>gs performance</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root {
@@ -1396,7 +1396,7 @@ details summary { cursor: pointer; color: var(--ink-2); margin-top: 8px; }
 </head>
 <body>
 <main>
-<h1>bs performance</h1>
+<h1>gs performance</h1>
 <p class="lede" id="lede"></p>
 <div class="card"><h2>Runs</h2><div class="scroll"><table id="runs"></table></div>
 <div class="legend" id="legend"></div></div>
@@ -1636,7 +1636,7 @@ def main() -> int:
 
     run = commands.add_parser("run", help="measure a running node")
     run.add_argument("--label", required=True,
-                     help="name of the measured build, e.g. bs-68e77b8f")
+                     help="name of the measured build, e.g. gs-68e77b8f")
     run.add_argument("--out", required=True, help="result file (.json)")
     run.add_argument("--iterations", type=int, default=60,
                      help="samples per light/medium query (heavy: 1/5)")
@@ -1655,7 +1655,7 @@ def main() -> int:
                      help="comma separated subset of services")
     run.add_argument("--tiers", default="",
                      help="comma separated subset of light,medium,heavy")
-    run.add_argument("--bs-pid", type=int, default=None,
+    run.add_argument("--gs-pid", type=int, default=None,
                      help="node process id on this host (CPU and RSS)")
     run.add_argument("--cold", type=int, default=20,
                      help="cold samples per cold query: each reads a "
@@ -1666,7 +1666,7 @@ def main() -> int:
                      help="node store directory: record how much of it is "
                           "in the page cache at the start")
     run.add_argument("--config", default=None,
-                     help="bs configuration to read [bitcoind] and [btcd] "
+                     help="gs configuration to read [bitcoind] and [btcd] "
                           "credentials from")
     run.add_argument("--timeout", type=float, default=60)
     for name, port in (("native", 8181), ("esplora", 3000), ("admin", 8080),

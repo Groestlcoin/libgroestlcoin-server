@@ -253,7 +253,7 @@ std::pair<uint32_t, hash_digest> stratum_v2_setup_fixture::mine(
         data_chunk(channel.extranonce_size, 0x00));
     const auto coinbase = splice(splice(job.coinbase_tx_prefix, extranonce),
         job.coinbase_tx_suffix);
-    const auto root = server::coinbase_root(bitcoin_hash(coinbase),
+    const auto root = server::coinbase_root(sha256_hash(coinbase),
         job.merkle_path);
 
     return find_nonce(job.version, previous.prev_hash, root,

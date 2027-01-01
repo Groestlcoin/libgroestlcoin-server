@@ -10,12 +10,12 @@ import { WorkerMetricsStore } from '@/lib/worker-metrics-store';
 
 const top = (height: number) => [{ hash: 'a'.repeat(64), height, header: { timestamp: 1234 } }];
 const metrics = (value: number) => [
-  { name: 'bs_pool_bytes', type: 'gauge', samples: [{ name: 'bs_pool_bytes', labels: {}, value }] },
+  { name: 'gs_pool_bytes', type: 'gauge', samples: [{ name: 'gs_pool_bytes', labels: {}, value }] },
 ];
 function sample(bytes: number, cpu: number) {
   return [
     ...metrics(bytes),
-    ...['process_cpu_seconds_total', 'bs_bytes_received_total'].map((name) => ({
+    ...['process_cpu_seconds_total', 'gs_bytes_received_total'].map((name) => ({
       name,
       type: 'counter',
       samples: [{ name, labels: {}, value: name === 'process_cpu_seconds_total' ? cpu : bytes }],

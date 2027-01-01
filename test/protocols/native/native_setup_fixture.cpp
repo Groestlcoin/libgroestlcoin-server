@@ -126,6 +126,14 @@ native_setup_fixture::native_setup_fixture(const initializer& setup,
 
         BC_REQUIRE(setup(query_));
 
+        // The fixture store represents a fully validated and confirmed chain.
+        for (size_t height{ 1 }; height <= query_.get_top_confirmed(); ++height)
+        {
+            const auto link = query_.to_confirmed(height);
+            query_.set_block_valid(link);
+            query_.set_block_confirmable(link);
+        }
+
         // The node (chasers and address pool), bypassed by default.
         if (start)
         {

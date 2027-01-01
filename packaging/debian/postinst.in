@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -8,12 +8,12 @@
 set -euo pipefail
 
 postinst_configure() {
-    DIRECTORY=/usr/lib/libbitcoin-server
+    DIRECTORY=/usr/lib/libgroestlcoin-server
     BASELINE=@BASELINE@
 
     # dispatch from baseline
     HARDWARE="$("${DIRECTORY}/${BASELINE}" --hardware)" || {
-        echo "libbitcoin-server: failed to probe hardware with ${BASELINE}." >&2
+        echo "libgroestlcoin-server: failed to probe hardware with ${BASELINE}." >&2
         exit 1
     }
 
@@ -30,7 +30,7 @@ postinst_configure() {
     )
 
     if [ -z "${PLATFORM}" ]; then
-        echo "libbitcoin-server: --hardware did not report a platform binary." >&2
+        echo "libgroestlcoin-server: --hardware did not report a platform binary." >&2
         exit 1
     fi
 
@@ -41,33 +41,33 @@ postinst_configure() {
     if [ -x "${DIRECTORY}/${PLATFORM}" ]; then
         VARIANT="${PLATFORM}"
     elif [ -x "${DIRECTORY}/${BUILD}" ]; then
-        echo "libbitcoin-server: platform ${PLATFORM} not packaged; using ${BUILD}." >&2
+        echo "libgroestlcoin-server: platform ${PLATFORM} not packaged; using ${BUILD}." >&2
         VARIANT="${BUILD}"
     else
-        echo "libbitcoin-server: neither (${PLATFORM}) nor build (${BUILD}) is packaged." >&2
+        echo "libgroestlcoin-server: neither (${PLATFORM}) nor build (${BUILD}) is packaged." >&2
         exit 1
     fi
 
-    ln -sf "${DIRECTORY}/${VARIANT}" /usr/bin/bs
-    echo "libbitcoin-server: installed ${VARIANT} as /usr/bin/bs."
+    ln -sf "${DIRECTORY}/${VARIANT}" /usr/bin/gs
+    echo "libgroestlcoin-server: installed ${VARIANT} as /usr/bin/gs."
 
     # Create the service account and store directory, and load the service
     # unit (not enabled).
     if command -v systemd-sysusers > /dev/null; then
-        systemd-sysusers /usr/lib/sysusers.d/libbitcoin-server.conf
+        systemd-sysusers /usr/lib/sysusers.d/libgroestlcoin-server.conf
     fi
 
     if command -v systemd-tmpfiles > /dev/null; then
-        systemd-tmpfiles --create /usr/lib/tmpfiles.d/libbitcoin-server.conf || true
+        systemd-tmpfiles --create /usr/lib/tmpfiles.d/libgroestlcoin-server.conf || true
     fi
 
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
     fi
 
-    if [ -f /etc/systemd/system/libbitcoin-server.service ]; then
-        echo "libbitcoin-server: found /etc/systemd/system/bs.service (from 'bs -d true')." >&2
-        echo "libbitcoin-server: it conflicts with libbitcoin-server.service, run 'bs -d false' to remove it." >&2
+    if [ -f /etc/systemd/system/libgroestlcoin-server.service ]; then
+        echo "libgroestlcoin-server: found /etc/systemd/system/gs.service (from 'gs -d true')." >&2
+        echo "libgroestlcoin-server: it conflicts with libgroestlcoin-server.service, run 'gs -d false' to remove it." >&2
     fi
 }
 

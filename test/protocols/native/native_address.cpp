@@ -89,7 +89,7 @@ BC_AUTO_TEST_CASE(native__address__unfunded__not_found)
 
 BC_AUTO_TEST_CASE(native__address__encoded_unfunded__not_found)
 {
-    BC_REQUIRE_EQUAL(get_status("/v1/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa?format=data"), http::status::not_found);
+    BC_REQUIRE_EQUAL(get_status("/v1/address/FeBhpvNkdtxC7K3LEVT8uqskzwC4mFYrhR?format=data"), http::status::not_found);
 }
 
 BC_AUTO_TEST_CASE(native__address__invalid_address__bad_request)

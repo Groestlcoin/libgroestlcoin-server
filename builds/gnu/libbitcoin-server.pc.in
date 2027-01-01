@@ -18,7 +18,7 @@ includedir=@includedir@
 #==============================================================================
 Name: libbitcoin-server
 Description: Bitcoin Full Node and Query Server
-URL: https://github.com/libbitcoin/libbitcoin-server
+URL: https://github.com/Groestlcoin/libgroestlcoin-server
 Version: @PACKAGE_VERSION@
 
 

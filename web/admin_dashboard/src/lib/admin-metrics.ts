@@ -168,7 +168,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
   resource(
     'metrics:memory-total',
     'Host memory total',
-    'bs_system_memory_bytes',
+    'gs_system_memory_bytes',
     'memory',
     'Total host physical memory.',
     { state: 'physical' }
@@ -176,7 +176,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
   resource(
     'metrics:memory-available',
     'Host memory available',
-    'bs_system_memory_bytes',
+    'gs_system_memory_bytes',
     'memory',
     'Available host memory as a percent of total.',
     { state: 'available' }
@@ -184,7 +184,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
   resource(
     'metrics:memory-free',
     'Host memory free',
-    'bs_system_memory_bytes',
+    'gs_system_memory_bytes',
     'memory',
     'Free host memory as a percent of total.',
     { state: 'free' }
@@ -192,7 +192,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
   resource(
     'metrics:disk-free',
     'Free disk space',
-    'bs_store_disk_free_bytes',
+    'gs_store_disk_free_bytes',
     'disk',
     'Free space on the database volume.'
   ),
@@ -202,7 +202,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes-per-second',
     category: 'node resources',
     description: 'Bytes read from the database volume per second.',
-    metric: 'bs_store_disk_read_bytes_total',
+    metric: 'gs_store_disk_read_bytes_total',
     rate: 'second',
   },
   {
@@ -211,7 +211,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes-per-second',
     category: 'node resources',
     description: 'Bytes written to the database volume per second.',
-    metric: 'bs_store_disk_written_bytes_total',
+    metric: 'gs_store_disk_written_bytes_total',
     rate: 'second',
   },
   {
@@ -220,7 +220,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes',
     category: 'pool',
     description: 'Size of the pool tables and their indexes in the store.',
-    metric: 'bs_pool_bytes',
+    metric: 'gs_pool_bytes',
   },
   {
     id: 'metrics:store-head',
@@ -228,7 +228,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes',
     category: 'node resources',
     description: 'Size of the store head files.',
-    metric: 'bs_store_bytes',
+    metric: 'gs_store_bytes',
     labels: { part: 'head' },
   },
   {
@@ -237,7 +237,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes',
     category: 'node resources',
     description: 'Size of the store body files.',
-    metric: 'bs_store_bytes',
+    metric: 'gs_store_bytes',
     labels: { part: 'body' },
   },
   {
@@ -253,7 +253,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
       `metrics:peers-${direction}`,
       `${capitalized(direction)} peers`,
       'count',
-      'bs_peers',
+      'gs_peers',
       `Connected ${direction} peers.`,
       { direction }
     )
@@ -262,14 +262,14 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     'metrics:peers-encrypted',
     'Encrypted peers',
     'count',
-    'bs_peers_encrypted',
+    'gs_peers_encrypted',
     'Connected peers with encrypted transport.'
   ),
   peerGauge(
     'metrics:peers-inbound-limit',
     'Inbound peer limit',
     'count',
-    'bs_peers_inbound_limit',
+    'gs_peers_inbound_limit',
     'Configured maximum inbound peers.'
   ),
   ...(['minimum', 'average', 'maximum'] as const).map((stat) =>
@@ -277,7 +277,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
       `metrics:ping-${stat}`,
       `Peer ping (${stat})`,
       'duration',
-      'bs_peer_ping_seconds',
+      'gs_peer_ping_seconds',
       `The ${stat} ping time across connected peers.`,
       { stat },
       1_000
@@ -287,7 +287,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     'metrics:peer-age-oldest',
     'Oldest peer age',
     'seconds',
-    'bs_peer_age_seconds',
+    'gs_peer_age_seconds',
     'Time connected of the longest connected peer.',
     { stat: 'oldest' }
   ),
@@ -295,7 +295,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     'metrics:peer-age-newest',
     'Newest peer age',
     'seconds',
-    'bs_peer_age_seconds',
+    'gs_peer_age_seconds',
     'Time connected of the most recently connected peer.',
     { stat: 'newest' }
   ),
@@ -305,7 +305,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes-per-second',
     category: 'peers',
     description: 'Bytes received from peers per second.',
-    metric: 'bs_bytes_received_total',
+    metric: 'gs_bytes_received_total',
     rate: 'second',
   },
   {
@@ -314,20 +314,20 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'bytes-per-second',
     category: 'peers',
     description: 'Bytes sent to peers per second.',
-    metric: 'bs_bytes_sent_total',
+    metric: 'gs_bytes_sent_total',
     rate: 'second',
   },
   peerChange(
     'metrics:peers-opened',
     'Peers opened',
-    'bs_channel_opened_total',
+    'gs_channel_opened_total',
     'Peer channels opened since the previous poll, all directions.'
   ),
   ...DIRECTIONS.map((direction) =>
     peerChange(
       `metrics:peers-opened-${direction}`,
       `${capitalized(direction)} peers opened`,
-      'bs_channel_opened_total',
+      'gs_channel_opened_total',
       `${capitalized(direction)} peer channels opened since the previous poll.`,
       { direction }
     )
@@ -335,7 +335,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
   peerChange(
     'metrics:peers-closed',
     'Peers closed',
-    'bs_channel_closed_total',
+    'gs_channel_closed_total',
     'Peer channels closed since the previous poll, all reasons.'
   ),
   ...CLOSE_REASONS.map((reason) => {
@@ -343,7 +343,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     return peerChange(
       `metrics:peers-closed-${reason}`,
       `Peers closed (${name})`,
-      'bs_channel_closed_total',
+      'gs_channel_closed_total',
       `Peer channels closed since the previous poll for ${name}.`,
       { reason }
     );
@@ -353,7 +353,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
       `metrics:addresses-${network}`,
       `Address pool (${network})`,
       'count',
-      'bs_addresses',
+      'gs_addresses',
       `Pooled peer addresses of the ${network} network.`,
       { network }
     )
@@ -364,7 +364,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'count',
     category: 'services',
     description: 'Client connections across all services.',
-    metric: 'bs_connections',
+    metric: 'gs_connections',
     sum: true,
   },
   ...SERVICES.map(([service, name]): AdminMetricSignal => ({
@@ -373,7 +373,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'count',
     category: 'services',
     description: `Client connections to the ${name} service.`,
-    metric: 'bs_connections',
+    metric: 'gs_connections',
     labels: { service },
     limit: `metrics:connections-limit-${service}`,
   })),
@@ -383,7 +383,7 @@ export const ADMIN_METRIC_SIGNALS: readonly AdminMetricSignal[] = [
     payloadKind: 'count',
     category: 'services',
     description: `Configured maximum connections to the ${name} service.`,
-    metric: 'bs_connections_limit',
+    metric: 'gs_connections_limit',
     labels: { service },
   })),
 ];
@@ -468,7 +468,7 @@ const PROCESS_START: MetricSelector = { metric: 'process_start_time_seconds' };
 /** Server identity from one metrics snapshot, independent of the dashboard session. */
 export function serverIdentity(families: readonly MetricFamily[]) {
   const index = samplesByName(families);
-  const builds = index.get('bs_build_info');
+  const builds = index.get('gs_build_info');
   const version = builds?.length === 1 && builds[0].value === 1 ? builds[0].labels.version : null;
   const count = (selector: MetricSelector) => {
     const value = read(index, selector);
@@ -479,7 +479,7 @@ export function serverIdentity(families: readonly MetricFamily[]) {
   return {
     version: version?.trim() || null,
     startedAt: Number.isFinite(startedAt) ? startedAt : null,
-    cores: count({ metric: 'bs_system_cores' }),
+    cores: count({ metric: 'gs_system_cores' }),
     fileDescriptorLimit: count({ metric: 'process_max_fds' }),
   };
 }

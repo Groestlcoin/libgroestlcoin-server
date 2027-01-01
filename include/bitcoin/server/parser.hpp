@@ -33,7 +33,7 @@ class BCS_API parser
 {
 public:
     /// Environment variable prefix, case must match the env var.
-    static constexpr auto environment_prefix = "BS_";
+    static constexpr auto environment_prefix = "GS_";
 
     /// Command line and environment variable names.
     static constexpr auto help_variable = "help";

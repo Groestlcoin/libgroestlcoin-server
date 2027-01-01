@@ -29,7 +29,7 @@ static const code excessive_resource_usage
 {
     server::error::electrum::excessive_resource_usage
 };
-static const std::string found_address{ "1BaMPFdqMUQ46BV8iRcwbVfsam57oBLMM" };
+static const std::string found_address{ "FVMHoHz1Pr9wVhCc1pR6Q7HzXk32kN8yGQ" };
 static const std::string bogus_hash{ "4242424242424242424242424242424242424242424242424242424242424242" };
 
 // blockchain.utxo.get_address
@@ -123,7 +123,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_utxo_get_address__p2sh__expected)
     REQUIRE_NO_THROW_TRUE(response.at("result").is_string());
 
     const auto& result = response.at("result").as_string();
-    BC_REQUIRE_EQUAL(result, "31xsx7sPoS2UfoUAKfoXLX6wTPvpetyo7s");
+    BC_REQUIRE_EQUAL(result, "31xsx7sPoS2UfoUAKfoXLX6wTPvpeEBniy");
 }
 
 // blockchain.outpoint.get_status
@@ -584,8 +584,9 @@ BC_AUTO_TEST_CASE(electrum__blockchain_outpoint_subscribe__not_found_progressive
     // Trigger node chaser event to electrum event subscriber.
     notify(node::chases::transaction{ query_.to_tx(test::tx4.hash(false)).value });
 
-    // tx4 reports before block1a.tx0 (both rooted) due to text hash sort.
-    BC_REQUIRE_LT(hash4, hash2);
+    // block3a and tx4 report in text hash order (both rooted).
+    BC_REQUIRE_LT(hash3, hash2);
+    BC_REQUIRE_LT(hash2, hash4);
 
     // tx4 (confirmable) spends block1a (confirmed), so height is rooted (0).
 
@@ -612,7 +613,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_outpoint_subscribe__not_found_progressive
     REQUIRE_NO_THROW_TRUE(history3.at("spender_txhash").is_string());
     BC_REQUIRE_EQUAL(history3.at("funder_height").as_int64(), 1); // outpoint confirmed at 1
     BC_REQUIRE_EQUAL(history3.at("spender_height").as_int64(), 0); // rooted
-    BC_REQUIRE_EQUAL(history3.at("spender_txhash").as_string(), hash4);
+    BC_REQUIRE_EQUAL(history3.at("spender_txhash").as_string(), hash3);
 
     // Multiple notifications sent given multiple spender changes.
     // block3a (confirmable) spends block1a (confirmed), so height rooted (0).
@@ -640,7 +641,7 @@ BC_AUTO_TEST_CASE(electrum__blockchain_outpoint_subscribe__not_found_progressive
     REQUIRE_NO_THROW_TRUE(history4.at("spender_txhash").is_string());
     BC_REQUIRE_EQUAL(history4.at("funder_height").as_int64(), 1); // outpoint confirmed at 1
     BC_REQUIRE_EQUAL(history4.at("spender_height").as_int64(), 0); // rooted
-    BC_REQUIRE_EQUAL(history4.at("spender_txhash").as_string(), hash3);
+    BC_REQUIRE_EQUAL(history4.at("spender_txhash").as_string(), hash4);
 
     // confirm spending block2a tx0 input0 [confirmed]
     BC_REQUIRE(query_.push_confirmed(query_.to_header(test::block2a.hash()), true));

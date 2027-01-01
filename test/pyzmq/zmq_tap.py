@@ -1,4 +1,4 @@
-"""Forward one tcp connection to bs, dumping ZMTP frames in both directions.
+"""Forward one tcp connection to gs, dumping ZMTP frames in both directions.
 
 Usage: zmq_tap.py <listen_port> <server_port> [seconds]
 Then connect a libzmq client to tcp://127.0.0.1:<listen_port>.

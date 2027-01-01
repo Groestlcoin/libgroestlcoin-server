@@ -16,10 +16,10 @@ to close, which for a request in flight relies on the peer-close monitor
   bounded time (opt-in, --run-shutdown, restart the node afterwards).
 
 Requires a synced mainnet store (reference: the genesis-block address with
-its many dust outputs) and --bs-pid (cpu is read from /proc, same host).
+its many dust outputs) and --gs-pid (cpu is read from /proc, same host).
 
 Run with:
-    pytest test_longrun.py -s --bs-pid=$(pidof bs) \\
+    pytest test_longrun.py -s --gs-pid=$(pidof gs) \\
       --robust-services=native,electrum,sparrow,bitcoind --sparrow-port=50003
     pytest test_longrun.py -s --run-slow ...      # includes multi-minute runs
 """
@@ -62,7 +62,7 @@ def contained(robust_env):
 @pytest.fixture
 def cpu(robust_env):
     if not robust_env.process:
-        pytest.skip("cpu measurement requires --bs-pid (same host)")
+        pytest.skip("cpu measurement requires --gs-pid (same host)")
     return Cpu(robust_env.process.pid)
 
 
@@ -358,7 +358,7 @@ def test_shutdown_with_heavy_requests(robust_env, request):
     if not request.config.getoption("--run-shutdown"):
         pytest.skip("stops the node, use --run-shutdown")
     if not robust_env.process:
-        pytest.skip("requires --bs-pid")
+        pytest.skip("requires --gs-pid")
     socks = [start_heavy(svc)
              for svc in configured(robust_env, HEAVY) for _ in range(2)]
     time.sleep(3)

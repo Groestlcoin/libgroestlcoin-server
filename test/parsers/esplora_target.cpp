@@ -252,13 +252,13 @@ BC_AUTO_TEST_CASE(parsers__esplora_target__txs_invalid_component__invalid_compon
 BC_AUTO_TEST_CASE(parsers__esplora_target__address_valid__expected)
 {
     request_t request{};
-    BC_REQUIRE(!esplora_target(request, "/address/bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"));
+    BC_REQUIRE(!esplora_target(request, "/address/grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5"));
     BC_REQUIRE_EQUAL(request.method, "address");
 
     const auto& object = std::get<object_t>(request.params.value());
     BC_REQUIRE_EQUAL(object.size(), 2u);
     BC_REQUIRE_EQUAL(std::get<uint8_t>(object.at("media").value()), json);
-    BC_REQUIRE_EQUAL(std::get<std::string>(object.at("address").value()), "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4");
+    BC_REQUIRE_EQUAL(std::get<std::string>(object.at("address").value()), "grs1qw508d6qejxtdg4y5r3zarvary0c5xw7k3k4sj5");
 }
 
 BC_AUTO_TEST_CASE(parsers__esplora_target__address_missing__missing_hash)

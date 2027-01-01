@@ -220,7 +220,7 @@ BC_AUTO_TEST_CASE(sparrow__blockchain_silentpayments_subscribe__indexed__result_
     REQUIRE_NO_THROW_TRUE(response.at("result").is_object());
 
     const auto& result = response.at("result").as_object();
-    BC_REQUIRE_EQUAL(result.at("address").as_string(), "sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xc9pkqwv");
+    BC_REQUIRE_EQUAL(result.at("address").as_string(), "grssp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xcyzlle9");
     BC_REQUIRE_EQUAL(result.at("start_height").to_number<uint64_t>(), 0u);
     BC_REQUIRE_EQUAL(result.at("labels").as_array().size(), 1u);
 

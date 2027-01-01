@@ -1,5 +1,5 @@
 ###############################################################################
-#  Copyright (c) 2014-2026 libbitcoin-server developers (see COPYING).
+#  Copyright (c) 2014-2026 libgroestlcoin-server developers (see COPYING).
 #
 #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 #
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       basename:
-        description: "Artifact / binary basename (e.g. bs-linux-x64)."
+        description: "Artifact / binary basename (e.g. gs-linux-x64)."
         required: true
         type: string
 
@@ -78,16 +78,16 @@ on:
           - windows
 
       project:
-        description: "Project name override (default: libbitcoin-server)."
+        description: "Project name override (default: libgroestlcoin-server)."
         required: false
         type: string
-        default: libbitcoin-server
+        default: libgroestlcoin-server
 
       program:
         description: "Program name override (used for selector builds)."
         required: false
         type: string
-        default: bs
+        default: gs
 
       deployment-target:
         description: "macOS deployment target (e.g. 13.3)."
@@ -101,23 +101,23 @@ on:
         default: false
 
       ref-database:
-        description: "libbitcoin-database branch, tag, or commit."
+        description: "libgroestlcoin-database branch, tag, or commit."
         required: true
         type: string
       ref-network:
-        description: "libbitcoin-network branch, tag, or commit."
+        description: "libgroestlcoin-network branch, tag, or commit."
         required: true
         type: string
       ref-node:
-        description: "libbitcoin-node branch, tag, or commit."
+        description: "libgroestlcoin-node branch, tag, or commit."
         required: true
         type: string
       ref-server:
-        description: "libbitcoin-server branch, tag, or commit."
+        description: "libgroestlcoin-server branch, tag, or commit."
         required: true
         type: string
       ref-system:
-        description: "libbitcoin-system branch, tag, or commit."
+        description: "libgroestlcoin-system branch, tag, or commit."
         required: true
         type: string
 
@@ -153,11 +153,11 @@ on:
       project:
         type: string
         required: false
-        default: libbitcoin-server
+        default: libgroestlcoin-server
       program:
         type: string
         required: false
-        default: bs
+        default: gs
       deployment-target:
         type: string
         required: false
@@ -194,45 +194,45 @@ jobs:
     runs-on: ${{ matrix.builder == 'principle' && inputs.image-principle || inputs.image-cross-verify }}
     timeout-minutes: 360
     steps:
-      - name: Checkout libbitcoin-server
+      - name: Checkout libgroestlcoin-server
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          path: "src/libbitcoin-server"
+          path: "src/libgroestlcoin-server"
           ref: ${{ inputs.ref-server }}
-          repository: ${{ github.repository_owner }}/libbitcoin-server
+          repository: ${{ github.repository_owner }}/libgroestlcoin-server
 
-      - name: Checkout libbitcoin-node
+      - name: Checkout libgroestlcoin-node
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          path: "src/libbitcoin-node"
+          path: "src/libgroestlcoin-node"
           ref: ${{ inputs.ref-node }}
-          repository: ${{ github.repository_owner }}/libbitcoin-node
+          repository: ${{ github.repository_owner }}/libgroestlcoin-node
 
-      - name: Checkout libbitcoin-network
+      - name: Checkout libgroestlcoin-network
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          path: "src/libbitcoin-network"
+          path: "src/libgroestlcoin-network"
           ref: ${{ inputs.ref-network }}
-          repository: ${{ github.repository_owner }}/libbitcoin-network
+          repository: ${{ github.repository_owner }}/libgroestlcoin-network
 
-      - name: Checkout libbitcoin-database
+      - name: Checkout libgroestlcoin-database
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          path: "src/libbitcoin-database"
+          path: "src/libgroestlcoin-database"
           ref: ${{ inputs.ref-database }}
-          repository: ${{ github.repository_owner }}/libbitcoin-database
+          repository: ${{ github.repository_owner }}/libgroestlcoin-database
 
-      - name: Checkout libbitcoin-system
+      - name: Checkout libgroestlcoin-system
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          path: "src/libbitcoin-system"
+          path: "src/libgroestlcoin-system"
           ref: ${{ inputs.ref-system }}
-          repository: ${{ github.repository_owner }}/libbitcoin-system
+          repository: ${{ github.repository_owner }}/libgroestlcoin-system
 
       - name: Checkout build definition
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -240,7 +240,7 @@ jobs:
           fetch-depth: 1
           path: ".definition"
           ref: ${{ inputs.ref-server }}
-          repository: ${{ github.repository_owner }}/libbitcoin-server
+          repository: ${{ github.repository_owner }}/libgroestlcoin-server
           sparse-checkout: |
             .github/actions
             .github/guix

@@ -40,7 +40,7 @@ Starting from the milestone (and for all new blocks), full validation is applied
 
 There is only one level of security: full independent validation. Milestone Sync provides the same security as full validation for users who have previously validated the chain themselves, while significantly accelerating subsequent synchronizations.
 
-The following diagram shows the runtime behaviour of `bs` in milestone sync mode on a 256GB RAM, 64 Cores computer running Ubuntu:
+The following diagram shows the runtime behaviour of `gs` in milestone sync mode on a 256GB RAM, 64 Cores computer running Ubuntu:
 
 <div align="center">
 
@@ -57,7 +57,7 @@ In full validation mode, the entire blockchain is fully validated from the genes
 
 There are never any trust assumptions — everything is independently verified. This is recommended for the initial synchronization or whenever the user has not previously validated the chain themselves. Once complete, a milestone can be recorded for faster future synchronizations while maintaining the same single level of security.
 
-The following diagram shows the runtime behaviour of `bs` in full validation sync mode on a 256GB RAM, 64 Cores computer running Ubuntu (same system as above):
+The following diagram shows the runtime behaviour of `gs` in full validation sync mode on a 256GB RAM, 64 Cores computer running Ubuntu (same system as above):
 
 <div align="center">
 

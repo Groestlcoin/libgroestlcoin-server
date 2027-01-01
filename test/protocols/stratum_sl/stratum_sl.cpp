@@ -41,7 +41,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__register__address__accepted_target_job, stratum
     const auto session = start();
     BC_REQUIRE(session.session);
     BC_REQUIRE(session.session->status == register_status::accepted);
-    BC_REQUIRE_EQUAL(session.session->network_magic, 0xd9b4bef9u);
+    BC_REQUIRE_EQUAL(session.session->network_magic, 0xd4b4bef9u);
     BC_REQUIRE_EQUAL(session.session->session_extranonce.size(), 4u);
     BC_REQUIRE(!session.session->server_agent.empty());
     BC_REQUIRE(session.session->reject_reason.empty());
@@ -59,7 +59,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__register__job__closed_server_managed, stratum_s
     BC_REQUIRE(job.template_graffiti.empty());
     BC_REQUIRE(job.script_sig_tail.empty());
     BC_REQUIRE_EQUAL(job.template_vout_count, 1u);
-    BC_REQUIRE_EQUAL(job.total_sats, 5000000000u);
+    BC_REQUIRE_EQUAL(job.total_sats, 51200000000u);
     BC_REQUIRE_EQUAL(job.unallocated_sats, 0u);
     BC_REQUIRE_EQUAL(job.tx_count, 1u);
     BC_REQUIRE(job.merkle_path.empty());
@@ -665,7 +665,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_allocating_reward__accepted, strat
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = to_payout(5000000000, 0x07);
+    share.miner_vouts = to_payout(51200000000, 0x07);
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -686,7 +686,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_underclaim__unallocated_funds, str
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = to_payout(4999999999, 0x07);
+    share.miner_vouts = to_payout(51199999999, 0x07);
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -698,7 +698,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_overclaim__reward_overclaim, strat
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = to_payout(5000000001, 0x07);
+    share.miner_vouts = to_payout(51200000001, 0x07);
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -710,7 +710,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_dust_output__dust_output, stratum_
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 2;
-    share.miner_vouts = splice(to_payout(1, 0x07), to_payout(4999999999, 0x08));
+    share.miner_vouts = splice(to_payout(1, 0x07), to_payout(51199999999, 0x08));
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -722,7 +722,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_empty_script__script0_prohibited, 
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = to_output(5000000000, {});
+    share.miner_vouts = to_output(51200000000, {});
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -734,7 +734,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_truncated_output__malformed, strat
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = to_payout(5000000000, 0x07);
+    share.miner_vouts = to_payout(51200000000, 0x07);
     share.miner_vouts.pop_back();
     send_message(share);
     const auto response = receive_message<share_response>();
@@ -747,7 +747,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_trailing_bytes__size_mismatch, str
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 1;
-    share.miner_vouts = splice(to_payout(5000000000, 0x07), base16_chunk("00"));
+    share.miner_vouts = splice(to_payout(51200000000, 0x07), base16_chunk("00"));
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -759,7 +759,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_heavy_outputs__weight_exceeded, st
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 20;
-    share.miner_vouts = repeat(to_payout(250000000, 0x07), 20);
+    share.miner_vouts = repeat(to_payout(2560000000, 0x07), 20);
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);
@@ -771,7 +771,7 @@ BC_FIXTURE_TEST_CASE(stratum_sl__miner__share_multisig_outputs__sigops_exceeded,
     const auto session = start();
     auto share = to_share(session, 0);
     share.miner_vout_count = 6;
-    share.miner_vouts = splice(repeat(to_output(833333333, base16_chunk("ae")), 5), to_output(833333335, base16_chunk("ae")));
+    share.miner_vouts = splice(repeat(to_output(8533333333, base16_chunk("ae")), 5), to_output(8533333335, base16_chunk("ae")));
     send_message(share);
     const auto response = receive_message<share_response>();
     BC_REQUIRE(response);

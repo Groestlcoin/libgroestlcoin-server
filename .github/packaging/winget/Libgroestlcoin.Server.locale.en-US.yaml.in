@@ -1,0 +1,13 @@
+PackageIdentifier: Libgroestlcoin.Server
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: libgroestlcoin
+PublisherUrl: https://github.com/libgroestlcoin
+PackageName: Libgroestlcoin Server
+PackageUrl: https://github.com/Groestlcoin/libgroestlcoin-server
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/Groestlcoin/libgroestlcoin-server/blob/master/COPYING
+ShortDescription: Groestlcoin Full Node and Query Server
+Moniker: gs
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

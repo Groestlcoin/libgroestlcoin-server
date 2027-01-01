@@ -3,27 +3,27 @@
 Scripts that run a private signed signet with the post-quantum forks active:
 P2MR (BIP 360), leaf version 0xc2 and PANIC, with SHRINCS and P-521 schnorr
 signatures.
-One `bs` node signs the blocks, a CPU miner keeps them coming, and a set of
+One `gs` node signs the blocks, a CPU miner keeps them coming, and a set of
 bots creates transactions of every output type in every block.
 
 ```
  miner.py ──stratum v1 :38880──┐
                                ▼
- bots (bot.py, bx) ──native──▶ bs node ◀── browsers: explorer and web miner
+ bots (bot.py, gx) ──native──▶ gs node ◀── browsers: explorer and web miner
                     :38180     signs       (:38180), stratum (:38880, :38980),
                                blocks      admin (:38080); p2p :38333
 ```
 
 ## Requirements
 
-- `bs` and `bx` built from master (libbitcoin-server and libbitcoin-explorer).
+- `gs` and `gx` built from master (libbitcoin-server and libbitcoin-explorer).
 - python3 (3.10 or later, standard library only).
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `setup.py` | creates the signet root: challenge key, miner key, `node.cfg`, `bx.cfg` |
+| `setup.py` | creates the signet root: challenge key, miner key, `node.cfg`, `gx.cfg` |
 | `node.cfg.in` | template of the node configuration |
 | `miner.py` | stratum v1 CPU miner for a signed signet |
 | `lib.py` | shared functions: output scripts and witnesses of each type |
@@ -37,9 +37,9 @@ bots creates transactions of every output type in every block.
 ./setup.py ~/pqsignet/node <host>     # prints the miner address
 ```
 
-`setup.py` needs `bx` in `PATH` (or named by `BX`) and refuses to overwrite an
+`setup.py` needs `gx` in `PATH` (or named by `GX`) and refuses to overwrite an
 existing root. The secrets are in `<root>/keys` and in `node.cfg` (the signing
-key as WIF). `bx.cfg` is the configuration the bots pass to `bx`.
+key as WIF). `gx.cfg` is the configuration the bots pass to `gx`.
 
 ## Run
 
@@ -47,12 +47,12 @@ Each of the three runs until stopped, so start each in its own terminal or
 tmux session.
 
 ```sh
-cd ~/pqsignet/node && bs -c node.cfg
+cd ~/pqsignet/node && gs -c node.cfg
 
 ./miner.py --address "$(cat ~/pqsignet/node/keys/miner.address)" \
     --interval 0 --workers 4
 
-BX=$(command -v bx) CFG=~/pqsignet/node/bx.cfg \
+GX=$(command -v gx) CFG=~/pqsignet/node/gx.cfg \
     ./start_bots.py ~/pqsignet/node ~/pqsignet/bots 12
 ```
 
